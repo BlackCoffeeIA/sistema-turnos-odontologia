@@ -1,0 +1,19 @@
+# Entorno y configuración sensible
+.env
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Editores y sistema
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Archivos subidos en ejecución
+app/static/uploads/
