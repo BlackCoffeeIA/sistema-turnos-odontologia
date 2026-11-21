@@ -37,7 +37,7 @@ erDiagram
     HORARIOS_PROFESIONALES {
         int id PK
         varchar profesional_dni FK
-        tinyint dia_semana "0 = lunes"
+        smallint dia_semana "0 = lunes"
         time hora_inicio
         time hora_fin
     }

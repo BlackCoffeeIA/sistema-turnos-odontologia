@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block titulo %}{% block titulo_panel %}Panel{% endblock %} · Sonrisa Dental{% endblock %}
+{% block contenido %}
+<section class="panel">
+  <p class="rol">{{ current_user.nombre_rol }}</p>
+  <h1>Hola, {{ current_user.nombre }}</h1>
+  {% block contenido_panel %}{% endblock %}
+  <p><a href="{{ url_for('auth.cambiar_password') }}">Cambiar mi contraseña</a></p>
+</section>
+{% endblock %}

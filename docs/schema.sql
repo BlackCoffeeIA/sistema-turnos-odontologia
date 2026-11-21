@@ -69,7 +69,7 @@ CREATE TABLE servicios (
 CREATE TABLE horarios_profesionales (
     id               INT         NOT NULL AUTO_INCREMENT,
     profesional_dni  VARCHAR(8)  NOT NULL,
-    dia_semana       TINYINT     NOT NULL,
+    dia_semana       SMALLINT    NOT NULL,
     hora_inicio      TIME        NOT NULL,
     hora_fin         TIME        NOT NULL,
     PRIMARY KEY (id),

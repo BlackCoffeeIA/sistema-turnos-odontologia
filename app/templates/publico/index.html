@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block contenido %}
+<section>
+  <h1>Clínica Sonrisa Dental</h1>
+  <p>Odontología general, ortodoncia y endodoncia en un solo lugar.</p>
+  <p><a class="boton" href="{{ url_dashboard(current_user) if current_user.is_authenticated else url_for('auth.login') }}">Reservar turno</a></p>
+</section>
+<section>
+  <h2>Servicios</h2>
+  <ul>
+    {% for s in servicios %}
+      <li><strong>{{ s.nombre }}</strong> ({{ s.duracion_minutos }} min): {{ s.descripcion }}</li>
+    {% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>Profesionales</h2>
+  <ul>
+    {% for p in profesionales %}
+      <li><strong>{{ p.usuario.nombre_completo }}</strong>, {{ p.especialidad }}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

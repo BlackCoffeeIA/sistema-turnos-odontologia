@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% block titulo %}Crear cuenta · Sonrisa Dental{% endblock %}
+{% block contenido %}
+<section class="formulario">
+  <h1>Crear cuenta de paciente</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.dni, autocomplete="username", inputmode="numeric") }}
+    {{ campo(form.nombre, autocomplete="given-name") }}
+    {{ campo(form.apellido, autocomplete="family-name") }}
+    {{ campo(form.email, autocomplete="email") }}
+    {{ campo(form.telefono, autocomplete="tel") }}
+    {{ campo(form.password, autocomplete="new-password") }}
+    {{ campo(form.confirmar, autocomplete="new-password") }}
+    <button type="submit">Crear cuenta</button>
+  </form>
+  <p>¿Ya tenés cuenta? <a href="{{ url_for('auth.login') }}">Iniciá sesión</a></p>
+</section>
+{% endblock %}

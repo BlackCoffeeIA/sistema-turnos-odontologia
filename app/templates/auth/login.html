@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% block titulo %}Iniciar sesión · Sonrisa Dental{% endblock %}
+{% block contenido %}
+<section class="formulario">
+  <h1>Iniciar sesión</h1>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ campo(form.dni, autocomplete="username", inputmode="numeric") }}
+    {{ campo(form.password, autocomplete="current-password") }}
+    <label class="casilla">{{ form.recordarme() }} {{ form.recordarme.label.text }}</label>
+    <button type="submit">Ingresar</button>
+  </form>
+  <p>¿No tenés cuenta? <a href="{{ url_for('auth.registro') }}">Registrate</a></p>
+</section>
+{% endblock %}

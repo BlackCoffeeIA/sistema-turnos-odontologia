@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block titulo %}Acceso no permitido · Sonrisa Dental{% endblock %}
+{% block contenido %}
+<section>
+  <h1>Acceso no permitido</h1>
+  <p>Tu cuenta no tiene permiso para ver esta página.</p>
+  <p><a href="{{ url_dashboard(current_user) if current_user.is_authenticated else url_for('publico.index') }}">Volver</a></p>
+</section>
+{% endblock %}
