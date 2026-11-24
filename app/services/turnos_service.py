@@ -9,7 +9,7 @@ Reglas que se garantizan acá (en el servidor, no en el navegador):
 6. Las reservas simultáneas se serializan con una transacción y SELECT ... FOR UPDATE.
 7. Cada acción verifica los permisos del usuario que la hace.
 """
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import select
 
@@ -40,6 +40,10 @@ def _se_superponen(inicio_a, fin_a, inicio_b, fin_b) -> bool:
 
 def _ya_empezo(fecha: date, inicio: time) -> bool:
     return datetime.combine(fecha, inicio) <= ahora()
+
+
+def ya_empezo(turno) -> bool:
+    return _ya_empezo(turno.fecha, turno.hora_inicio)
 
 
 def _franjas_del_dia(profesional_dni, fecha):
@@ -105,6 +109,16 @@ def horarios_disponibles(profesional_dni, servicio_id, fecha, excluir_turno_id=N
                 libres.append(_hora(inicio))
             inicio += BLOQUE_MINUTOS
     return libres
+
+
+def proximo_horario_libre(profesional_dni, servicio_id, dias=21):
+    """Primer (fecha, hora) libre en los próximos `dias` días, o None."""
+    for desplazamiento in range(dias):
+        fecha = hoy() + timedelta(days=desplazamiento)
+        libres = horarios_disponibles(profesional_dni, servicio_id, fecha)
+        if libres:
+            return fecha, libres[0]
+    return None
 
 
 def _validar_horario(profesional, servicio, fecha, hora_inicio, cliente_dni, excluir_turno_id=None):

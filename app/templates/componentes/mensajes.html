@@ -1,8 +1,12 @@
+{% from "componentes/iconos.html" import icono %}
 {% with mensajes = get_flashed_messages(with_categories=true) %}
   {% if mensajes %}
     <div class="mensajes" role="status">
       {% for categoria, mensaje in mensajes %}
-        <p class="mensaje mensaje-{{ categoria }}">{{ mensaje }}</p>
+        <p class="mensaje mensaje-{{ categoria }}">
+          {{ icono({'exito': 'check', 'error': 'aviso', 'aviso': 'reloj'}.get(categoria, 'check')) }}
+          <span>{{ mensaje }}</span>
+        </p>
       {% endfor %}
     </div>
   {% endif %}

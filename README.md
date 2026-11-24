@@ -5,7 +5,7 @@ Sistema web de gestión para una clínica odontológica ficticia. Trabajo práct
 - **Web pública:** servicios, profesionales, contacto, registro e inicio de sesión.
 - **Sistema privado:** gestión de turnos, usuarios y servicios para cuatro roles: administrador, recepción, profesional y cliente.
 
-> Estado: **Fase 3 (sistema de turnos) completa.** Funcionan el login por DNI, los permisos por rol, la gestión de servicios y horarios, y las reservas con disponibilidad real, reprogramación, cancelación, confirmación y atención. El diseño visual llega en la Fase 4 y los paneles completos de cada rol en la Fase 5.
+> Estado: **Fase 4 (diseño) completa.** Funcionan el login por DNI, los permisos por rol, la gestión de servicios y horarios, y las reservas con disponibilidad real. La web pública, el login, el registro, el panel del paciente y la reserva ya tienen el diseño definitivo («Señalética de clínica»). Los paneles completos de administración, recepción y profesionales llegan en la Fase 5.
 
 ## Stack
 
@@ -13,6 +13,7 @@ Python 3 · Flask · Flask-SQLAlchemy · Flask-Login · Flask-WTF (CSRF) · PyMy
 
 ## Documentación
 
+- [Sistema visual](docs/diseno.md) (resumen) · [DESIGN.md](DESIGN.md) (detalle) · [PRODUCT.md](PRODUCT.md) (producto)
 - [Planificación (Fase 1)](docs/fase1.md)
 - [Diagrama entidad-relación](docs/er.md)
 - [Matriz de permisos](docs/permisos.md)
@@ -46,6 +47,7 @@ flask --app run seed
 # 6. Ejecutar
 flask --app run run --debug
 #    Abrir http://127.0.0.1:5000
+#    (si el puerto 5000 está ocupado: flask --app run run --debug --port 5001)
 ```
 
 Alternativa al paso 5 para crear solo las tablas:

@@ -1,16 +1,31 @@
-{% extends "base.html" %}
+{% extends "base_publico.html" %}
 {% from "componentes/formularios.html" import campo %}
+{% from "componentes/iconos.html" import icono %}
 {% block titulo %}Iniciar sesión · Sonrisa Dental{% endblock %}
+{% block mensajes %}{% endblock %}
 {% block contenido %}
-<section class="formulario">
-  <h1>Iniciar sesión</h1>
-  <form method="post" novalidate>
-    {{ form.hidden_tag() }}
-    {{ campo(form.dni, autocomplete="username", inputmode="numeric") }}
-    {{ campo(form.password, autocomplete="current-password") }}
-    <label class="casilla">{{ form.recordarme() }} {{ form.recordarme.label.text }}</label>
-    <button type="submit">Ingresar</button>
-  </form>
-  <p>¿No tenés cuenta? <a href="{{ url_for('auth.registro') }}">Registrate</a></p>
-</section>
+<div class="acceso">
+  <section class="acceso-cartel" aria-labelledby="titulo-acceso">
+    <span class="pictograma">{{ icono('persona') }}</span>
+    <h1 id="titulo-acceso">Ingresá con tu DNI</h1>
+    <p>Pacientes, recepción y profesionales entran por acá. Te llevamos directo a tu panel.</p>
+    <ul>
+      <li>{{ icono('calendario') }}Reservá y revisá tus turnos</li>
+      <li>{{ icono('reloj') }}Cancelá o cambiá el horario</li>
+    </ul>
+  </section>
+  <section class="acceso-formulario" aria-label="Formulario de ingreso">
+    {% include "componentes/mensajes.html" %}
+    <form method="post" novalidate class="formulario">
+      {{ form.hidden_tag() }}
+      {{ campo(form.dni, autocomplete="username", inputmode="numeric", ayuda="Sin puntos ni espacios. Ejemplo: 30123456") }}
+      {{ campo(form.password, autocomplete="current-password") }}
+      <label class="casilla">{{ form.recordarme() }} {{ form.recordarme.label.text }}</label>
+      <div class="formulario-pie">
+        <button type="submit" class="boton-grande">Ingresar {{ icono('flecha') }}</button>
+      </div>
+    </form>
+    <p class="acceso-alternativa">¿Primera vez? <a href="{{ url_for('auth.registro') }}"><strong>Creá tu cuenta de paciente</strong></a></p>
+  </section>
+</div>
 {% endblock %}

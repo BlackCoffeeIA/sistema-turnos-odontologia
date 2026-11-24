@@ -42,6 +42,12 @@ def create_app(config_class=Config):
 
     app.jinja_env.globals["url_dashboard"] = url_dashboard
     app.jinja_env.globals["acciones_permitidas"] = acciones_permitidas
+    from app.utils.fechas import dia_semana, fecha_corta, fecha_larga, hora, hoy, nombre_mes
+    app.jinja_env.filters.update(
+        fecha_corta=fecha_corta, fecha_larga=fecha_larga, hora=hora,
+        dia_semana=dia_semana, nombre_mes=nombre_mes,
+    )
+    app.jinja_env.globals["hoy"] = hoy
 
     @app.before_request
     def forzar_cambio_de_password():

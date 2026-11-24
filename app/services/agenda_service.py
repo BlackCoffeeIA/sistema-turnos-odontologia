@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import func
 
 from app.extensions import db
-from app.models import ESTADOS_ACTIVOS, HorarioProfesional, Profesional, Servicio, Turno, Usuario
+from app.models import DIAS_SEMANA, ESTADOS_ACTIVOS, HorarioProfesional, Profesional, Servicio, Turno, Usuario
 from app.models.servicio import DURACIONES_PERMITIDAS
 from app.services.errores import ErrorNegocio, NoEncontrado
 from app.utils.fechas import ahora
@@ -79,6 +79,29 @@ def listar_profesionales(solo_activos=False):
     if solo_activos:
         consulta = consulta.filter(Usuario.activo.is_(True))
     return consulta.order_by(Usuario.apellido, Usuario.nombre).all()
+
+
+def resumen_dias(profesional) -> str:
+    """'Lunes a viernes', 'Martes, jueves y sábado' o 'Sin horarios cargados'."""
+    dias = sorted({h.dia_semana for h in profesional.horarios})
+    if not dias:
+        return "Sin horarios cargados"
+    nombres = [DIAS_SEMANA[d] if i == 0 else DIAS_SEMANA[d].lower() for i, d in enumerate(dias)]
+    if len(dias) >= 3 and dias == list(range(dias[0], dias[-1] + 1)):
+        return f"{nombres[0]} a {nombres[-1]}"
+    if len(nombres) == 1:
+        return nombres[0]
+    return ", ".join(nombres[:-1]) + " y " + nombres[-1]
+
+
+def rango_horario(profesional) -> str:
+    """'9 a 19 h' (desde la franja más temprana hasta la más tardía)."""
+    if not profesional.horarios:
+        return ""
+    inicio = min(h.hora_inicio for h in profesional.horarios)
+    fin = max(h.hora_fin for h in profesional.horarios)
+    formato = lambda t: f"{t.hour}" if t.minute == 0 else f"{t.hour}:{t.minute:02d}"
+    return f"{formato(inicio)} a {formato(fin)} h"
 
 
 def obtener_profesional(dni):

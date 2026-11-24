@@ -1,0 +1,43 @@
+# Sistema visual — «Señalética de clínica»
+
+Resumen para la presentación. El detalle completo (tokens, componentes, reglas) está en [DESIGN.md](../DESIGN.md).
+
+## La idea
+
+La web te lleva al turno como los carteles de un hospital te llevan al consultorio: **siempre sabés dónde estás y qué sigue**.
+
+- **Placas azul petróleo** con texto blanco grande, como los carteles de un edificio.
+- **Una línea de recorrido teal** que nace en el botón «Reservar turno» y une todas las secciones de la página, como las líneas de color pintadas en el piso de un hospital.
+- **El marcador salmón «Estás acá»**: muestra la sección actual del panel, la parada visible de la web pública y el paso actual de la reserva. El salmón se usa **solo** para eso.
+
+## Cómo se eligió
+
+Se usó la skill **Impeccable** de Claude Code:
+
+1. Se registró la verdad del producto en `PRODUCT.md` (usuarios, propósito y restricciones), con tres preguntas al usuario: datos de contacto ficticios, sin fotos y público general con adultos mayores.
+2. Se listaron siete direcciones posibles a partir del mundo real de pacientes y clínicas. Un sorteo asignó «Señalética de clínica».
+3. El usuario la eligió en una página de decisión, entre la dirección asignada, la favorita de Claude, una alternativa y el estándar del rubro.
+4. Se construyó y se revisó en dos rondas de capturas (escritorio y celular). Después, un revisor independiente pidió ocho arreglos, que se aplicaron y se verificaron.
+
+## Paleta (la de la guía) y su significado
+
+| Color | Valor | Uso |
+|---|---|---|
+| Petróleo | `#173745` | Placas, sidebar, texto principal |
+| Teal | `#0F6D73` | Línea de recorrido y botones principales |
+| Salmón | `#E7AB93` | Solo ubicación: «Estás acá» |
+| Menta | `#DFF2EE` | Zonas suaves, fichas de duración, iniciales |
+| Fondo | `#F7FAFC` | Fondo general |
+
+## Accesibilidad
+
+- Tipografía **Atkinson Hyperlegible Next**, diseñada para personas con baja visión. Está guardada en el proyecto, así que funciona sin internet.
+- Texto base de 18 px y botones de al menos 56 px de alto.
+- Contraste AA. Los bordes de los campos tienen al menos 3:1.
+- Foco visible en todos los controles.
+- Los estados de turno llevan siempre **texto + pictograma**, nunca solo color.
+- Se respeta la preferencia «reducir movimiento». La única animación es el trazo de la línea en el hero.
+
+## Pantallas con el diseño definitivo
+
+Web pública, login, registro, panel del paciente y reserva de turno. El resto de los paneles se integra en la Fase 5 con este mismo sistema.

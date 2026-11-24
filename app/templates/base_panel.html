@@ -1,19 +1,63 @@
 {% extends "base.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/marca.html" import marca %}
 {% block titulo %}{% block titulo_panel %}Panel{% endblock %} · Sonrisa Dental{% endblock %}
-{% block contenido %}
-{# Cada rol ve solo sus secciones. El servidor igual valida el acceso a cada una. #}
+{% block clase_body %}cuerpo-panel{% endblock %}
+{% block cuerpo %}
+{# Directorio del panel: cada rol ve solo sus secciones. El servidor igual valida cada acceso. #}
 {% set rol = current_user.rol %}
-<nav class="menu-panel" aria-label="Secciones del panel">
-  <a href="{{ url_dashboard(current_user) }}">Inicio</a>
-  <a href="{{ url_for('turnos.lista') }}">{{ 'Mis turnos' if rol in ('cliente', 'profesional') else 'Turnos' }}</a>
-  <a href="{{ url_for('turnos.nuevo') }}">{{ 'Reservar turno' if rol == 'cliente' else 'Nuevo turno' }}</a>
-  {% if rol == 'admin' %}
-    <a href="{{ url_for('admin.servicios') }}">Servicios</a>
-    <a href="{{ url_for('admin.horarios') }}">Horarios</a>
-  {% endif %}
-  <a href="{{ url_for('auth.cambiar_password') }}">Cambiar contraseña</a>
-</nav>
-<section class="panel">
-  {% block contenido_panel %}{% endblock %}
-</section>
+{% set secciones = [
+  ('Inicio', 'inicio', url_dashboard(current_user), ['admin.dashboard', 'recepcion.dashboard', 'profesional.dashboard', 'cliente.dashboard']),
+  ('Mis turnos' if rol in ('cliente', 'profesional') else 'Turnos', 'lista', url_for('turnos.lista'), ['turnos.lista', 'turnos.reprogramar']),
+  ('Reservar turno' if rol == 'cliente' else 'Nuevo turno', 'mas', url_for('turnos.nuevo'), ['turnos.nuevo']),
+] %}
+{% if rol == 'admin' %}
+  {% set secciones = secciones + [
+    ('Servicios', 'servicios', url_for('admin.servicios'), ['admin.servicios', 'admin.editar_servicio']),
+    ('Horarios', 'reloj', url_for('admin.horarios'), ['admin.horarios', 'admin.horarios_profesional']),
+  ] %}
+{% endif %}
+<div class="panel">
+  <aside class="barra-lateral" aria-label="Directorio del panel">
+    <div class="barra-lateral-cabeza">
+      {{ marca(url_dashboard(current_user)) }}
+      <button type="button" class="boton-menu-panel" aria-expanded="false" aria-controls="menu-panel" data-menu="menu-panel">
+        {{ icono('menu') }}<span>Menú</span>
+      </button>
+    </div>
+    <div class="barra-lateral-menu" id="menu-panel">
+      <div class="usuario-actual">
+        <span class="iniciales" aria-hidden="true">{{ current_user.nombre[0] }}{{ current_user.apellido[0] }}</span>
+        <div><strong>{{ current_user.nombre_completo }}</strong><span>{{ current_user.nombre_rol }}</span></div>
+      </div>
+      <nav aria-label="Secciones">
+        <ul class="directorio">
+          {% for texto, ico, destino, endpoints in secciones %}
+            <li><a href="{{ destino }}" {% if request.endpoint in endpoints %}aria-current="page"{% endif %}>{{ icono(ico) }}<span>{{ texto }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </nav>
+      <ul class="directorio directorio-final">
+        <li><a href="{{ url_for('auth.cambiar_password') }}" {% if request.endpoint == 'auth.cambiar_password' %}aria-current="page"{% endif %}>{{ icono('llave') }}<span>Cambiar contraseña</span></a></li>
+        <li><a href="{{ url_for('publico.index') }}">{{ icono('web') }}<span>Ver la web</span></a></li>
+        <li>
+          <form method="post" action="{{ url_for('auth.logout') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">{{ icono('salir') }}<span>Cerrar sesión</span></button>
+          </form>
+        </li>
+      </ul>
+    </div>
+  </aside>
+
+  <div class="panel-principal">
+    <div class="panel-barra">
+      {{ icono('calendario', 'icono-chico') }}<span>Hoy es {{ hoy()|fecha_larga }}</span>
+    </div>
+    <main class="panel-contenido" id="contenido">
+      {% include "componentes/mensajes.html" %}
+      {% block contenido_panel %}{% endblock %}
+    </main>
+  </div>
+</div>
 {% endblock %}

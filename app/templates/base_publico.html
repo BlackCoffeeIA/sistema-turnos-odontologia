@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/marca.html" import marca %}
+{% block cuerpo %}
+{% set inicio = url_for('publico.index') %}
+{% set en_inicio = request.endpoint == 'publico.index' %}
+<header class="encabezado">
+  <div class="contenedor">
+    {{ marca(inicio) }}
+    <button type="button" class="boton-menu" aria-expanded="false" aria-controls="nav-principal" data-menu="nav-principal">
+      {{ icono('menu') }}<span>Menú</span>
+    </button>
+    <nav class="nav-principal" id="nav-principal" aria-label="Principal">
+      <ul>
+        <li><a href="{{ '' if en_inicio else inicio }}#servicios">Servicios</a></li>
+        <li><a href="{{ '' if en_inicio else inicio }}#profesionales">Profesionales</a></li>
+        <li><a href="{{ '' if en_inicio else inicio }}#como-reservar">Cómo reservar</a></li>
+        <li><a href="{{ '' if en_inicio else inicio }}#contacto">Contacto</a></li>
+      </ul>
+      <div class="nav-acciones">
+        {% if current_user.is_authenticated %}
+          <a class="boton boton-secundario" href="{{ url_dashboard(current_user) }}">{{ icono('inicio') }}Mi panel</a>
+        {% else %}
+          <a class="boton boton-secundario" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
+          <a class="boton" href="{{ url_for('auth.login', next=url_for('turnos.nuevo')) }}">Reservar turno</a>
+        {% endif %}
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="contenido">
+  {% block mensajes %}<div class="contenedor">{% include "componentes/mensajes.html" %}</div>{% endblock %}
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    {{ marca(inicio) }}
+    <nav aria-label="Pie de página">
+      <ul>
+        <li><a href="{{ inicio }}#servicios">Servicios</a></li>
+        <li><a href="{{ inicio }}#profesionales">Profesionales</a></li>
+        <li><a href="{{ inicio }}#contacto">Contacto</a></li>
+        {% if current_user.is_authenticated %}
+          <li><a href="{{ url_dashboard(current_user) }}">Mi panel</a></li>
+        {% else %}
+          <li><a href="{{ url_for('auth.login') }}">Iniciar sesión</a></li>
+          <li><a href="{{ url_for('auth.registro') }}">Crear cuenta</a></li>
+        {% endif %}
+      </ul>
+    </nav>
+    <p class="pie-aviso">Clínica ficticia creada para un trabajo práctico escolar. La dirección, el teléfono, el email y las personas son inventados.</p>
+  </div>
+</footer>
+{% endblock %}

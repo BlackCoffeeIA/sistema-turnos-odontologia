@@ -1,24 +1,171 @@
-{% extends "base.html" %}
+{% extends "base_publico.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/turnos.html" import ficha_duracion %}
+{% block titulo %}Clínica Sonrisa Dental · Reservá tu turno{% endblock %}
 {% block contenido %}
-<section>
-  <h1>Clínica Sonrisa Dental</h1>
-  <p>Odontología general, ortodoncia y endodoncia en un solo lugar.</p>
-  <p><a class="boton" href="{{ url_dashboard(current_user) if current_user.is_authenticated else url_for('auth.login') }}">Reservar turno</a></p>
+
+{# ---------------- Primer viewport ---------------- #}
+<section class="hero" aria-labelledby="titulo-hero">
+  <div class="contenedor carril">
+    <div class="hero-grilla">
+      <div class="hero-texto">
+        <h1 id="titulo-hero">Tu turno, sin vueltas.</h1>
+        <p class="hero-bajada">Elegí profesional, servicio y horario. Te mostramos solamente los horarios que están libres de verdad.</p>
+        <div class="hero-cta">
+          <a class="boton boton-grande" href="{{ url_reservar }}">Reservar turno {{ icono('flecha') }}</a>
+          {% if not current_user.is_authenticated %}
+            <a href="{{ url_for('auth.registro') }}"><strong>¿Primera vez? Creá tu cuenta</strong></a>
+          {% endif %}
+        </div>
+        <ul class="hero-datos">
+          <li>{{ icono('reloj', 'icono-chico') }}Turnos de 30, 60 o 90 minutos</li>
+          <li>{{ icono('calendario', 'icono-chico') }}Lunes a sábado</li>
+          <li>{{ icono('ubicacion', 'icono-chico') }}Recoleta, CABA</li>
+        </ul>
+      </div>
+
+      <aside class="placa cartel-libres" aria-labelledby="titulo-libres">
+        <div class="cartel-libres-cabeza">
+          <span class="pictograma">{{ icono('reloj') }}</span>
+          <div>
+            <h2 id="titulo-libres">Horarios libres</h2>
+            <p>El próximo turno disponible de cada profesional</p>
+          </div>
+        </div>
+        {% if profesionales %}
+        <ol>
+          {% for p in profesionales %}
+          <li>
+            <a class="fila-libre" href="{{ p.url_reserva }}">
+              <span class="fila-libre-quien">
+                <strong>{{ p.datos.usuario.nombre_completo }}</strong>
+                <span>{{ p.datos.especialidad }}</span>
+              </span>
+              <span class="fila-libre-cuando">
+                {% if p.proximo %}
+                  <span><b>{{ p.proximo[1]|hora }}</b><span>{{ 'Hoy' if p.proximo[0] == hoy() else p.proximo[0]|fecha_corta }}</span></span>
+                {% else %}
+                  <span><span>Sin lugar en 3 semanas</span></span>
+                {% endif %}
+                <span class="flecha-placa">{{ icono('flecha', 'icono-chico') }}<span class="visualmente-oculto">Reservar con {{ p.datos.usuario.nombre }}</span></span>
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        </ol>
+        {% endif %}
+        <p class="cartel-libres-pie">Se calcula en el momento con la agenda real de la clínica.</p>
+      </aside>
+    </div>
+  </div>
 </section>
-<section>
-  <h2>Servicios</h2>
-  <ul>
-    {% for s in servicios %}
-      <li><strong>{{ s.nombre }}</strong> ({{ s.duracion_minutos }} min): {{ s.descripcion }}</li>
-    {% endfor %}
-  </ul>
-</section>
-<section>
-  <h2>Profesionales</h2>
-  <ul>
-    {% for p in profesionales %}
-      <li><strong>{{ p.usuario.nombre_completo }}</strong>, {{ p.especialidad }}</li>
-    {% endfor %}
-  </ul>
-</section>
+
+{# ---------------- Recorrido ---------------- #}
+<div class="contenedor recorrido">
+
+  <section class="seccion parada" id="servicios" aria-labelledby="titulo-servicios">
+    <div class="seccion-cabeza">
+      <h2 class="parada-titulo" id="titulo-servicios">Servicios</h2>
+      <p>Cada servicio ocupa uno, dos o tres bloques de 30 minutos en la agenda del profesional.</p>
+    </div>
+    <ul class="directorio-servicios">
+      {% for s in servicios %}
+      <li>
+        <h3>{{ s.nombre }}</h3>
+        {{ ficha_duracion(s.duracion_minutos) }}
+        {% if s.descripcion %}<p>{{ s.descripcion }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="seccion parada" id="profesionales" aria-labelledby="titulo-profesionales">
+    <div class="seccion-cabeza">
+      <h2 class="parada-titulo" id="titulo-profesionales">Profesionales</h2>
+      <p>Elegí con quién atenderte. Al reservar desde acá, el profesional ya queda elegido.</p>
+    </div>
+    <div class="consultorios">
+      {% for p in profesionales %}
+      {% set u = p.datos.usuario %}
+      <article class="placa consultorio" aria-labelledby="prof-{{ p.datos.dni }}">
+        <div class="consultorio-cabeza">
+          <span class="iniciales" aria-hidden="true">{{ u.nombre[0] }}{{ u.apellido[0] }}</span>
+          <div>
+            <h3 id="prof-{{ p.datos.dni }}">{{ u.nombre_completo }}</h3>
+            <p>{{ p.datos.especialidad }} · Mat. {{ p.datos.matricula_ficticia }}</p>
+          </div>
+        </div>
+        {% if p.datos.descripcion %}<p>{{ p.datos.descripcion }}</p>{% endif %}
+        <dl>
+          <div>
+            <dt>{{ icono('calendario') }}<span class="visualmente-oculto">Días de atención</span></dt>
+            <dd>{{ p.dias }}<span>{{ p.horas }}</span></dd>
+          </div>
+          <div>
+            <dt>{{ icono('reloj') }}<span class="visualmente-oculto">Próximo horario libre</span></dt>
+            <dd>
+              {% if p.proximo %}
+                Próximo libre: <span class="numeros">{{ p.proximo[0]|fecha_larga }}, {{ p.proximo[1]|hora }}</span>
+              {% else %}
+                Sin horarios libres en las próximas 3 semanas
+              {% endif %}
+            </dd>
+          </div>
+        </dl>
+        <a class="boton" href="{{ p.url_reserva }}">Reservar con {{ u.nombre }} {{ icono('flecha') }}</a>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="seccion parada" id="como-reservar" aria-labelledby="titulo-reservar">
+    <div class="seccion-cabeza">
+      <h2 class="parada-titulo" id="titulo-reservar">Cómo reservar</h2>
+      <p>Cuatro pasos desde tu celular o tu computadora, sin llamar por teléfono.</p>
+    </div>
+    {# Paradas numeradas sobre la misma línea de recorrido de la página #}
+    <ol class="pasos">
+      <li><h3>Ingresá con tu DNI</h3><p>Si es tu primera vez, creá tu cuenta en un minuto.</p></li>
+      <li><h3>Elegí profesional y servicio</h3><p>Ves cuántos bloques de 30 minutos dura cada servicio antes de elegir.</p></li>
+      <li><h3>Elegí un horario libre</h3><p>Solo aparecen los horarios que nadie reservó.</p></li>
+      <li><h3>Listo, quedó reservado</h3><p>La clínica lo confirma. Podés cancelarlo o cambiarlo desde tu cuenta.</p></li>
+    </ol>
+    <p class="seccion-accion"><a class="boton boton-grande" href="{{ url_reservar }}">Empezar a reservar {{ icono('flecha') }}</a></p>
+  </section>
+
+  <section class="seccion parada" id="la-clinica" aria-labelledby="titulo-clinica">
+    <div class="clinica">
+      <div class="clinica-texto">
+        <h2 class="parada-titulo" id="titulo-clinica">La clínica</h2>
+        <p>Sonrisa Dental es una clínica de barrio con tres consultorios: odontología general, ortodoncia y endodoncia para toda la familia.</p>
+        <p>Organizamos la agenda para que esperes lo menos posible: cada turno tiene su bloque reservado y nadie más puede ocuparlo.</p>
+      </div>
+      <ul class="garantias">
+        <li><span class="pictograma">{{ icono('calendario') }}</span><span><strong>Tu horario es tuyo</strong><span>Dos personas no pueden reservar el mismo horario con el mismo profesional.</span></span></li>
+        <li><span class="pictograma">{{ icono('check') }}</span><span><strong>Confirmación de la clínica</strong><span>Recepción revisa y confirma cada turno pendiente.</span></span></li>
+        <li><span class="pictograma">{{ icono('persona') }}</span><span><strong>Vos decidís</strong><span>Cancelás o reprogramás desde tu cuenta, y el horario queda libre para otra persona.</span></span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="seccion parada parada-final" id="contacto" aria-labelledby="titulo-contacto">
+    <div class="seccion-cabeza">
+      <h2 class="parada-titulo" id="titulo-contacto">Contacto</h2>
+    </div>
+    <div class="contacto">
+      <p class="cartel-calle"><strong>{{ clinica.direccion }}</strong><span>{{ clinica.ciudad }}</span></p>
+      <dl class="datos-contacto">
+        <div><dt>{{ icono('telefono') }}<span class="visualmente-oculto">Teléfono</span></dt><dd><a class="numeros" href="tel:{{ clinica.telefono_link }}">{{ clinica.telefono }}</a></dd></div>
+        <div><dt>{{ icono('email') }}<span class="visualmente-oculto">Email</span></dt><dd><a href="mailto:{{ clinica.email }}">{{ clinica.email }}</a></dd></div>
+      </dl>
+      <table class="tabla-horario">
+        <caption>Horario de atención</caption>
+        <tbody>
+          {% for dias, horas in clinica.horario %}<tr><th scope="row">{{ dias }}</th><td>{{ horas }}</td></tr>{% endfor %}
+          <tr><th scope="row">Domingos</th><td>Cerrado</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
 {% endblock %}

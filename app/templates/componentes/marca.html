@@ -1,0 +1,7 @@
+{% from "componentes/iconos.html" import icono %}
+{% macro marca(destino) -%}
+<a class="marca" href="{{ destino }}">
+  <span class="pictograma">{{ icono('diente') }}</span>
+  <span>Sonrisa Dental<small>Clínica odontológica</small></span>
+</a>
+{%- endmacro %}

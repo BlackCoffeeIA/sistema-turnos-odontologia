@@ -17,3 +17,6 @@ Thumbs.db
 
 # Archivos subidos en ejecución
 app/static/uploads/
+
+# Capturas de revisión de diseño
+.impeccable/review/

@@ -25,3 +25,35 @@ def ahora() -> datetime:
 
 def hoy():
     return ahora().date()
+
+
+# Formatos en español sin depender del locale del sistema operativo.
+_DIAS_CORTOS = ("lun", "mar", "mié", "jue", "vie", "sáb", "dom")
+_DIAS_LARGOS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+_MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
+          "agosto", "septiembre", "octubre", "noviembre", "diciembre")
+
+
+def fecha_corta(fecha) -> str:
+    """'jue 26/11'"""
+    return f"{_DIAS_CORTOS[fecha.weekday()]} {fecha:%d/%m}"
+
+
+def fecha_larga(fecha) -> str:
+    """'jueves 26 de noviembre'"""
+    return f"{_DIAS_LARGOS[fecha.weekday()]} {fecha.day} de {_MESES[fecha.month - 1]}"
+
+
+def dia_semana(fecha) -> str:
+    """'jueves'"""
+    return _DIAS_LARGOS[fecha.weekday()]
+
+
+def nombre_mes(fecha) -> str:
+    """'noviembre'"""
+    return _MESES[fecha.month - 1]
+
+
+def hora(valor) -> str:
+    """'09:30'"""
+    return valor.strftime("%H:%M")

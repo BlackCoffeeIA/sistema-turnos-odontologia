@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-24T12:00:00-03:00",
+  "title": "Design System: Clínica Sonrisa Dental",
+  "extensions": {
+    "colorMeta": {
+      "teal": { "role": "primary", "displayName": "Teal Recorrido", "canonical": "#0F6D73", "tonalRamp": ["#062B2E", "#0B5459", "#0F6D73", "#2E8A8F", "#5FA9AD", "#94C9CB", "#C6E4E5", "#EAF5F5"] },
+      "teal-oscuro": { "role": "primary", "displayName": "Teal Hondo", "canonical": "#0B5459" },
+      "petroleo": { "role": "secondary", "displayName": "Petróleo Placa", "canonical": "#173745", "tonalRamp": ["#0C1E26", "#173745", "#234B5C", "#2E5868", "#5F7C85", "#8FA8B0", "#C9DCE2", "#EEF3F5"] },
+      "petroleo-claro": { "role": "secondary", "displayName": "Petróleo Claro", "canonical": "#234B5C" },
+      "petroleo-borde": { "role": "secondary", "displayName": "Petróleo Borde", "canonical": "#2E5868" },
+      "salmon": { "role": "tertiary", "displayName": "Salmón Estás Acá", "canonical": "#E7AB93", "tonalRamp": ["#6E3520", "#9A5238", "#C27A5E", "#E7AB93", "#EFC3B1", "#F8E3DA", "#FCF1EC", "#FFF9F6"] },
+      "salmon-claro": { "role": "tertiary", "displayName": "Salmón Claro", "canonical": "#F8E3DA" },
+      "menta": { "role": "neutral", "displayName": "Menta Zona", "canonical": "#DFF2EE", "tonalRamp": ["#2F5B53", "#4F8277", "#7FAFA4", "#BFDDD6", "#DFF2EE", "#EAF7F4", "#F3FBF9", "#FAFDFC"] },
+      "menta-borde": { "role": "neutral", "displayName": "Menta Borde", "canonical": "#BFDDD6" },
+      "fondo": { "role": "neutral", "displayName": "Fondo Sala", "canonical": "#F7FAFC" },
+      "blanco": { "role": "neutral", "displayName": "Blanco", "canonical": "#FFFFFF" },
+      "tinta": { "role": "neutral", "displayName": "Tinta", "canonical": "#173745" },
+      "tinta-suave": { "role": "neutral", "displayName": "Tinta Suave", "canonical": "#44606C" },
+      "tinta-en-placa": { "role": "neutral", "displayName": "Tinta en Placa", "canonical": "#C9DCE2" },
+      "trazo": { "role": "neutral", "displayName": "Trazo", "canonical": "#5F7C85" },
+      "error": { "role": "neutral", "displayName": "Error", "canonical": "#9E2B25" },
+      "error-fondo": { "role": "neutral", "displayName": "Fondo de Error", "canonical": "#FBE8E5" },
+      "estado-pendiente-tinta": { "role": "neutral", "displayName": "Tinta Pendiente", "canonical": "#6E3520" },
+      "estado-atendido-fondo": { "role": "neutral", "displayName": "Fondo Atendido", "canonical": "#E4EAEE" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "h1: titular del hero (hasta 76 px), títulos de panel y de acceso con clamps menores." },
+      "headline": { "displayName": "Headline", "purpose": "h2: títulos de parada de la línea de recorrido." },
+      "title": { "displayName": "Title", "purpose": "h3, caption de horario, títulos de bloque." },
+      "body": { "displayName": "Body", "purpose": "Texto corrido a 18 px; bajadas a 20-21 px en tinta suave." },
+      "label": { "displayName": "Label", "purpose": "Fichas de duración, badges de estado, etiquetas de pasos." },
+      "marcador": { "displayName": "Marcador", "purpose": "Solo el rótulo salmón «Estás acá»." },
+      "cifra": { "displayName": "Cifra", "purpose": "Horas y fechas destacadas, tabulares." }
+    },
+    "shadows": [
+      { "name": "sombra-placa", "value": "0 1px 0 rgb(255 255 255 / 0.06) inset, 0 12px 28px -16px rgb(23 55 69 / 0.55)", "purpose": "Placas petróleo y cartel de calle: cartel apenas separado de la pared." },
+      { "name": "sombra-suave", "value": "0 8px 24px -18px rgb(23 55 69 / 0.45)", "purpose": "Menú móvil desplegado." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Curva única para todas las transiciones." },
+      { "name": "transicion-estado", "value": "160ms", "purpose": "Hover de botones, campos, filas de cartel y flecha." },
+      { "name": "transicion-parada", "value": "200ms", "purpose": "Relleno salmón de la parada activa." },
+      { "name": "transicion-paso", "value": "240ms", "purpose": "Crecimiento del paso actual de la reserva." },
+      { "name": "trazar", "value": "900ms ease 150ms, scaleY 0.04 -> 1", "purpose": "Único momento de entrada: la línea del hero se traza al llegar. Se anula con prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "fila-apilada", "value": "30rem" },
+      { "name": "pasos-compactos", "value": "40rem" },
+      { "name": "gutter-ancho", "value": "48rem" },
+      { "name": "escritorio", "value": "62rem" },
+      { "name": "panel-columnas", "value": "75rem" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal teal, 56 px de alto; el recorrido avanza por acá.",
+      "html": "<a class=\"ds-boton\" href=\"#\">Reservar turno <svg class=\"ds-icono\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 12h15\"/><path d=\"M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-boton { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 24px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; line-height: 1.2; color: #FFFFFF; background: #0F6D73; border: 2px solid #0F6D73; border-radius: 8px; text-decoration: none; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1), border-color 160ms cubic-bezier(0.16,1,0.3,1), transform 160ms cubic-bezier(0.16,1,0.3,1); } .ds-boton:hover { background: #0B5459; border-color: #0B5459; } .ds-boton:active { transform: translateY(1px); } .ds-boton:focus-visible { outline: 3px solid #173745; outline-offset: 3px; } .ds-icono { width: 22px; height: 22px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Blanco con borde petróleo; hover menta.",
+      "html": "<button class=\"ds-boton-secundario\">Reprogramar</button>",
+      "css": ".ds-boton-secundario { display: inline-flex; align-items: center; min-height: 56px; padding: 0 24px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; color: #173745; background: #FFFFFF; border: 2px solid #173745; border-radius: 8px; cursor: pointer; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-boton-secundario:hover { background: #DFF2EE; } .ds-boton-secundario:focus-visible { outline: 3px solid #173745; outline-offset: 3px; }"
+    },
+    {
+      "name": "Botón de peligro",
+      "kind": "button",
+      "refersTo": "button-peligro",
+      "description": "Solo para Cancelar un turno.",
+      "html": "<button class=\"ds-boton-peligro\">Cancelar</button>",
+      "css": ".ds-boton-peligro { display: inline-flex; align-items: center; min-height: 56px; padding: 0 24px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; font-weight: 700; color: #9E2B25; background: #FFFFFF; border: 2px solid #9E2B25; border-radius: 8px; cursor: pointer; } .ds-boton-peligro:hover { background: #FBE8E5; } .ds-boton-peligro:focus-visible { outline: 3px solid #173745; outline-offset: 3px; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de 56 px con borde trazo (>= 3:1), foco petróleo + borde teal.",
+      "html": "<label class=\"ds-campo\"><span>DNI</span><input type=\"text\" inputmode=\"numeric\" placeholder=\"Sin puntos\"></label>",
+      "css": ".ds-campo { display: grid; gap: 8px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; color: #173745; } .ds-campo span { font-weight: 700; } .ds-campo input { min-height: 56px; padding: 12px 16px; font: inherit; color: #173745; background: #FFFFFF; border: 2px solid #5F7C85; border-radius: 8px; transition: border-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-campo input:hover { border-color: #173745; } .ds-campo input:focus-visible { outline: 3px solid #173745; outline-offset: 2px; border-color: #0F6D73; } .ds-campo input::placeholder { color: #557079; }"
+    },
+    {
+      "name": "Directorio lateral",
+      "kind": "nav",
+      "refersTo": "directorio-item",
+      "description": "Barra lateral del panel como directorio del edificio; el ítem actual lleva «Estás acá» en salmón.",
+      "html": "<nav class=\"ds-directorio\"><a href=\"#\" aria-current=\"page\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 11L12 4l8.5 7\"/><path d=\"M6 9.5V20h12V9.5\"/><path d=\"M10 20v-5h4v5\"/></svg>Inicio</a><a href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"2.5\"/><path d=\"M3 10h18M8 3v4M16 3v4\"/></svg>Mis turnos</a></nav>",
+      "css": ".ds-directorio { display: grid; gap: 4px; width: 320px; padding: 16px 12px; background: #173745; border-radius: 12px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 1.125rem; } .ds-directorio a { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 12px; color: #FFFFFF; font-weight: 600; text-decoration: none; border-radius: 8px; } .ds-directorio svg { width: 24px; height: 24px; color: #C9DCE2; } .ds-directorio a:hover, .ds-directorio a[aria-current='page'] { background: #234B5C; } .ds-directorio a[aria-current='page'] svg { color: #E7AB93; } .ds-directorio a[aria-current='page']::after { content: 'Estás acá'; margin-left: auto; padding: 2px 8px; border-radius: 6px; background: #E7AB93; color: #173745; font-size: 0.8125rem; font-weight: 800; } .ds-directorio a:focus-visible { outline: 3px solid #E7AB93; outline-offset: 3px; }"
+    },
+    {
+      "name": "Badge de estado",
+      "kind": "chip",
+      "refersTo": "estado-confirmado",
+      "description": "Estado de turno con pictograma y palabra; nunca solo color.",
+      "html": "<span class=\"ds-estado ds-estado-pendiente\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.75\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8 12h.01M12 12h.01M16 12h.01\"/></svg>Pendiente</span> <span class=\"ds-estado ds-estado-confirmado\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Confirmado</span> <span class=\"ds-estado ds-estado-atendido\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12.5l4.5 4.5L19 7.5\"/></svg>Atendido</span> <span class=\"ds-estado ds-estado-cancelado\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.75\" stroke-linecap=\"round\"><path d=\"M6.5 6.5l11 11M17.5 6.5l-11 11\"/></svg>Cancelado</span>",
+      "css": ".ds-estado { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; border-radius: 6px; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 700; white-space: nowrap; } .ds-estado svg { width: 17px; height: 17px; } .ds-estado-pendiente { background: #F8E3DA; color: #6E3520; } .ds-estado-confirmado { background: #DFF2EE; color: #0B5459; } .ds-estado-atendido { background: #E4EAEE; color: #173745; } .ds-estado-cancelado { background: #FBE8E5; color: #9E2B25; }"
+    },
+    {
+      "name": "Ficha de duración",
+      "kind": "chip",
+      "refersTo": "ficha-duracion",
+      "description": "Un bloque lleno por cada 30 minutos, sobre tres posibles, con el texto al lado.",
+      "html": "<span class=\"ds-ficha\"><span class=\"ds-bloques\" aria-hidden=\"true\"><i class=\"ds-lleno\"></i><i class=\"ds-lleno\"></i><i></i></span>60 min</span>",
+      "css": ".ds-ficha { display: inline-flex; align-items: center; gap: 4px; padding: 4px 8px; border-radius: 6px; background: #DFF2EE; color: #0B5459; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; } .ds-bloques { display: inline-flex; gap: 3px; } .ds-bloques i { display: block; width: 8px; height: 16px; border-radius: 2px; border: 2px solid #0F6D73; box-sizing: border-box; } .ds-bloques i.ds-lleno { background: #0F6D73; }"
+    },
+    {
+      "name": "Placa de horarios libres",
+      "kind": "card",
+      "refersTo": "placa",
+      "description": "Placa petróleo con filas de cartel: profesional, próximo horario libre y flecha teal.",
+      "html": "<aside class=\"ds-placa\"><h2 class=\"ds-placa-cabeza\">Horarios libres</h2><a class=\"ds-fila\" href=\"#\"><span><strong>Valeria Medina</strong><span>Odontología general</span></span><span class=\"ds-cuando\"><b>09:30</b><span class=\"ds-flecha\">&rarr;</span></span></a><a class=\"ds-fila\" href=\"#\"><span><strong>Diego Paredes</strong><span>Ortodoncia</span></span><span class=\"ds-cuando\"><b>14:00</b><span class=\"ds-flecha\">&rarr;</span></span></a></aside>",
+      "css": ".ds-placa { max-width: 420px; background: #173745; color: #FFFFFF; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset, 0 12px 28px -16px rgb(23 55 69 / 0.55); font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; } .ds-placa-cabeza { margin: 0; padding: 24px; font-size: 1.625rem; font-weight: 800; border-bottom: 2px solid #2E5868; } .ds-fila { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; padding: 20px 24px; color: #FFFFFF; text-decoration: none; transition: background-color 160ms cubic-bezier(0.16,1,0.3,1); } .ds-fila + .ds-fila { border-top: 2px solid #2E5868; } .ds-fila:hover { background: #234B5C; } .ds-fila strong { display: block; font-size: 1.1875rem; } .ds-fila span span { color: #C9DCE2; } .ds-cuando { display: flex; align-items: center; gap: 12px; } .ds-cuando b { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; } .ds-flecha { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: #0F6D73; color: #FFFFFF !important; transition: transform 160ms cubic-bezier(0.16,1,0.3,1); } .ds-fila:hover .ds-flecha { transform: translateX(3px); } .ds-fila:focus-visible { outline: 3px solid #E7AB93; outline-offset: -3px; }"
+    },
+    {
+      "name": "Recorrido de la reserva",
+      "kind": "custom",
+      "refersTo": "marcador-estas-aca",
+      "description": "Firma: el paso actual se extiende sobre la línea con «Estás acá» y la indicación.",
+      "html": "<ol class=\"ds-pasos\"><li class=\"ds-hecho\"><span>Profesional</span></li><li class=\"ds-actual\"><span class=\"ds-ind\"><span class=\"ds-estas-aca\">Estás acá</span> Elegí el servicio</span></li><li><span>Fecha</span></li><li><span>Horario</span></li></ol>",
+      "css": ".ds-pasos { display: flex; margin: 0; padding: 0; list-style: none; counter-reset: pr; font-family: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif; } .ds-pasos li { counter-increment: pr; position: relative; flex: 0 0 auto; min-width: 40px; padding: 40px 16px 0 0; color: #44606C; font-size: 0.9375rem; font-weight: 700; white-space: nowrap; transition: flex-grow 240ms cubic-bezier(0.16,1,0.3,1); } .ds-pasos li::before { content: ''; position: absolute; top: 12px; left: 0; right: 0; height: 8px; background: #5F7C85; } .ds-pasos li::after { content: counter(pr); position: absolute; top: 0; left: 0; display: grid; place-items: center; width: 32px; height: 32px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 3px solid #5F7C85; color: #173745; font-size: 0.875rem; font-weight: 800; } .ds-pasos li.ds-hecho { color: #0B5459; } .ds-pasos li.ds-hecho::before { background: #0F6D73; } .ds-pasos li.ds-hecho::after { content: '\\2713'; background: #0F6D73; border-color: #0F6D73; color: #FFFFFF; } .ds-pasos li.ds-actual { flex: 4 1 auto; color: #173745; } .ds-pasos li.ds-actual::before { background: #0F6D73; } .ds-pasos li.ds-actual::after { background: #E7AB93; border-color: #173745; } .ds-ind { display: flex; align-items: center; gap: 8px; font-size: 1.0625rem; } .ds-estas-aca { padding: 2px 8px; border-radius: 6px; background: #E7AB93; color: #173745; font-size: 0.8125rem; font-weight: 800; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Señalética de clínica",
+    "overview": "La web lleva al turno como los carteles de un edificio llevan al consultorio: siempre sabés dónde estás y qué sigue. El sistema se arma con tres materiales de señalética real: placas azul petróleo con texto blanco grande, una línea de recorrido teal de 8 px que une las secciones como paradas, y un marcador salmón «Estás acá» que solo aparece donde está el usuario. Los pictogramas son propios (grilla de 24, trazo 2.25 redondeado) y la tipografía es Atkinson Hyperlegible Next, autohospedada, elegida por legibilidad para adultos mayores en el celular.\n\nLa densidad es generosa: cuerpo de 18 px, controles de 56 px de alto, todo medido en módulos enteros de 8 px. La información se presenta como filas de cartel separadas por filetes de 2 px, no como grillas de tarjetas iguales. La profundidad es mínima y física: una placa apenas se despega de la pared; nada flota.\n\nEl panel privado repite el mismo mundo: la barra lateral es el directorio del edificio (placa petróleo con ítems) y el ítem actual lleva el marcador salmón. La reserva es un recorrido de pasos sobre la misma línea, donde el paso actual se extiende y dice qué hacer.",
+    "keyCharacteristics": [
+      "Placas petróleo (12 px de radio) como superficie de anuncio; zonas menta para lo blando.",
+      "Línea de recorrido teal de 8 px con paradas circulares de 32 px.",
+      "Salmón reservado para la ubicación («Estás acá»), nunca decorativo.",
+      "Grilla de 8 px (`--m`) sin excepciones de espaciado fuera de medios módulos.",
+      "Texto grande, pesos altos (700/800), cifras tabulares en horarios y fechas.",
+      "Un solo momento de movimiento: la línea se traza al llegar."
+    ],
+    "rules": [
+      { "name": "The Estás Acá Rule", "body": "El salmón significa \"vos estás acá\" y nada más. Si un elemento salmón no marca la ubicación actual del usuario (página, sección o paso), está mal. Nunca como fondo decorativo, ilustración ni botón.", "section": "colors" },
+      { "name": "The Un Color, Un Trabajo Rule", "body": "Teal es avanzar, petróleo es anunciar, menta es zona blanda, trazo es borde de control. Un botón principal nunca es petróleo; una placa nunca es teal.", "section": "colors" },
+      { "name": "The Nunca Solo Color Rule", "body": "Todo estado lleva texto y pictograma además del color (badges de estado, pasos hechos con tilde, «Estás acá» escrito).", "section": "colors" },
+      { "name": "The Cifras Tabulares Rule", "body": "Toda hora, fecha, DNI, teléfono o duración usa `font-variant-numeric: tabular-nums` (clase `.numeros`, tablas y fichas lo traen de base).", "section": "typography" },
+      { "name": "The Nada Menor a 16 Rule", "body": "El texto mínimo de lectura es 1rem; solo el marcador «Estás acá» y la bajada de la marca (0.8125rem, 800/600) bajan de ahí, y son rótulos, no lectura.", "section": "typography" },
+      { "name": "The Módulo Entero Rule", "body": "Si un espaciado no es múltiplo de 4 px derivado de `--m`, no pertenece al sistema.", "section": "layout" },
+      { "name": "The Filas de Cartel Rule", "body": "Las colecciones (servicios, horarios libres, turnos, horario de atención) son filas separadas por filetes de 2 px, no tarjetas en grilla. Las placas se reservan para lo que anuncia (próximo horario, consultorio, próximo turno).", "section": "layout" },
+      { "name": "The Cartel en la Pared Rule", "body": "Las sombras son difusas, con dispersión negativa y tintadas en petróleo. Nada de sombras duras desplazadas ni de levantar elementos en hover; el hover cambia el fondo o desplaza 3 px una flecha.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do reservar el salmón (`#E7AB93`) para la ubicación actual: ítem del directorio, parada activa y subrayado del menú, paso actual de la reserva.",
+      "Do usar teal para el recorrido y la acción principal, y que «Reservar turno» esté siempre a un clic.",
+      "Do medir todo en módulos de 8 px (`--m`) y mantener controles de 56 px de alto.",
+      "Do presentar colecciones como filas de cartel con filetes de 2 px `menta-borde` (o `petroleo-borde` dentro de placas).",
+      "Do acompañar cada estado con texto y pictograma; cifras siempre tabulares.",
+      "Do dibujar pictogramas nuevos en grilla de 24, trazo 2.25 redondeado, `currentColor`, `aria-hidden` con el texto al lado.",
+      "Do cambiar el color de foco a salmón dentro de superficies petróleo (`.placa`, `.barra-lateral`, `.pie`, `.en-placa`).",
+      "Do respetar `prefers-reduced-motion`: el único movimiento propio es el trazado de la línea del hero (900 ms) y transiciones de 160–240 ms con `cubic-bezier(0.16, 1, 0.3, 1)`."
+    ],
+    "donts": [
+      "Don't usar salmón como decoración, fondo de sección, botón o ilustración.",
+      "Don't armar grillas de tarjetas iguales para servicios o profesionales, ni heros con ilustración genérica.",
+      "Don't usar fotografías ni avatares que no sean iniciales.",
+      "Don't usar sombras duras desplazadas ni elevar elementos en hover.",
+      "Don't poner bordes de controles más claros que `trazo` (`#5F7C85`): deben superar 3:1.",
+      "Don't incorporar una segunda familia tipográfica ni bajar texto de lectura a menos de 1rem.",
+      "Don't agregar rótulos chicos en mayúsculas sobre los títulos de sección: el título de la parada ya dice dónde estás. Las mayúsculas quedan para el `cartel-calle`."
+    ]
+  }
+}

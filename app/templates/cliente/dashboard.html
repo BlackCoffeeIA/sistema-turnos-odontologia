@@ -1,8 +1,72 @@
 {% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/turnos.html" import estado as badge, acciones with context %}
 {% block titulo_panel %}Mis turnos{% endblock %}
 {% block contenido_panel %}
-<p class="rol">{{ current_user.nombre_rol }}</p>
-<h1>Hola, {{ current_user.nombre }}</h1>
-<p>Reservá un turno nuevo o revisá los que ya tenés desde el menú.</p>
-<p>El resumen de este panel se completa en la Fase 5.</p>
+<div class="panel-titulo">
+  <div>
+    <h1>Hola, {{ current_user.nombre }}</h1>
+    <p>{{ 'Este es tu próximo turno.' if proximo else 'Todavía no tenés turnos reservados.' }}</p>
+  </div>
+  <a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Reservar turno</a>
+</div>
+
+{% if proximo %}
+<section class="placa placa-turno" aria-labelledby="titulo-proximo">
+  <h2 class="visualmente-oculto" id="titulo-proximo">Próximo turno</h2>
+  <div class="placa-turno-cuerpo">
+    <p class="placa-turno-fecha">
+      <span>{{ proximo.fecha|dia_semana }}</span>
+      <b>{{ proximo.fecha.day }}</b>
+      <span>{{ proximo.fecha|nombre_mes }}</span>
+    </p>
+    <div class="placa-turno-datos">
+      <p class="hora">{{ proximo.hora_inicio|hora }} <span aria-hidden="true">–</span><span class="visualmente-oculto"> a </span> {{ proximo.hora_fin|hora }}</p>
+      <p><strong>{{ proximo.servicio.nombre }}</strong> con {{ proximo.profesional.usuario.nombre_completo }}</p>
+      <p>{{ proximo.profesional.especialidad }}</p>
+    </div>
+    <div>{{ badge(proximo.estado) }}</div>
+  </div>
+  <div class="placa-turno-acciones">
+    {{ acciones(proximo, url_for('cliente.dashboard')) }}
+    {% if proximo.estado == 'pendiente' %}<span class="placa-nota">La clínica todavía tiene que confirmarlo.</span>{% endif %}
+  </div>
+</section>
+{% else %}
+<section class="placa-clara sin-turnos" aria-labelledby="titulo-vacio">
+  <span class="pictograma pictograma-menta">{{ icono('calendario') }}</span>
+  <h2 id="titulo-vacio">Reservá tu primer turno</h2>
+  <p>Elegí profesional, servicio y fecha, y te mostramos los horarios que están libres.</p>
+  <a class="boton boton-grande" href="{{ url_for('turnos.nuevo') }}">Reservar turno {{ icono('flecha') }}</a>
+</section>
+{% endif %}
+
+<div class="columnas-panel">
+  <section aria-labelledby="titulo-siguientes">
+    <h2 id="titulo-siguientes" class="titulo-bloque">Después</h2>
+    {% if siguientes %}
+      <ul class="lista-turnos">
+        {% for t in siguientes %}
+        <li>
+          <p class="cuando">{{ t.hora_inicio|hora }}<span>{{ t.fecha|fecha_corta }}</span></p>
+          <p class="que"><strong>{{ t.servicio.nombre }}</strong><span>{{ t.profesional.usuario.nombre_completo }}</span></p>
+          <div>{{ badge(t.estado) }}</div>
+          {{ acciones(t, url_for('cliente.dashboard')) }}
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="dato-chico">No tenés más turnos reservados después de este.</p>
+    {% endif %}
+  </section>
+
+  <aside class="placa-clara accesos" aria-labelledby="titulo-accesos">
+    <h2 id="titulo-accesos">Accesos</h2>
+    <ul>
+      <li><a href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Reservar otro turno{{ icono('flecha', 'icono-chico') }}</a></li>
+      <li><a href="{{ url_for('turnos.lista', periodo='todos') }}">{{ icono('lista') }}Todos mis turnos{{ icono('flecha', 'icono-chico') }}</a></li>
+      <li><a href="{{ url_for('turnos.lista', periodo='pasados') }}">{{ icono('reloj') }}Historial ({{ atendidos }} atendido{{ 's' if atendidos != 1 }}){{ icono('flecha', 'icono-chico') }}</a></li>
+    </ul>
+  </aside>
+</div>
 {% endblock %}

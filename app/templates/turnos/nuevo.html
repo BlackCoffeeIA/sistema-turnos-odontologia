@@ -1,21 +1,43 @@
 {% extends "base_panel.html" %}
 {% from "componentes/formularios.html" import campo %}
-{% block titulo_panel %}{{ 'Reservar turno' if current_user.rol == 'cliente' else 'Nuevo turno' }}{% endblock %}
+{% from "componentes/iconos.html" import icono %}
+{% set titulo = 'Reservar turno' if current_user.rol == 'cliente' else 'Nuevo turno' %}
+{% block titulo_panel %}{{ titulo }}{% endblock %}
 {% block contenido_panel %}
-<h1>{{ 'Reservar turno' if current_user.rol == 'cliente' else 'Nuevo turno' }}</h1>
+<div class="panel-titulo">
+  <div>
+    <h1>{{ titulo }}</h1>
+    <p>Solo te mostramos horarios que están libres de verdad.</p>
+  </div>
+</div>
 
-<form method="post" novalidate class="formulario" id="form-turno"
+<form method="post" novalidate class="formulario placa-clara" id="form-turno"
       data-api="{{ url_for('api.disponibilidad') }}">
+  {# Recorrido de la reserva: el paso actual se extiende sobre la línea (lo actualiza reserva.js). #}
+  {% set pasos = ([('cliente_dni', 'Paciente', 'Ingresá el DNI del paciente')] if pide_paciente else []) + [
+    ('profesional_dni', 'Profesional', 'Elegí el profesional'),
+    ('servicio_id', 'Servicio', 'Elegí el servicio'),
+    ('fecha', 'Fecha', 'Elegí la fecha'),
+    ('hora', 'Horario', 'Elegí un horario libre'),
+  ] %}
+  <ol class="pasos-reserva" aria-label="Pasos de la reserva">
+    {% for campo_paso, etiqueta, indicacion in pasos %}
+      <li data-paso="{{ campo_paso }}">
+        <span class="etiqueta">{{ etiqueta }}</span>
+        <span class="indicacion"><span class="estas-aca">Estás acá</span>{{ indicacion }}</span>
+      </li>
+    {% endfor %}
+  </ol>
   {{ form.hidden_tag() }}
   {% if pide_paciente %}
-    {{ campo(form.cliente_dni, inputmode="numeric") }}
+    {{ campo(form.cliente_dni, inputmode="numeric", ayuda="DNI del paciente, sin puntos.") }}
   {% endif %}
   {{ campo(form.profesional_dni) }}
   {{ campo(form.servicio_id) }}
   <div class="campo{% if form.fecha.errors %} campo-error{% endif %}">
     {{ form.fecha.label }}
-    {{ form.fecha(min=hoy.isoformat()) }}
-    {% for e in form.fecha.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {{ form.fecha(min=fecha_minima.isoformat()) }}
+    {% for e in form.fecha.errors %}<p class="error">{{ icono('aviso', 'icono-chico') }}{{ e }}</p>{% endfor %}
   </div>
   <div class="campo{% if form.hora.errors %} campo-error{% endif %}">
     <label for="hora">Horario disponible</label>
@@ -23,9 +45,14 @@
       <option value="">Elegí profesional, servicio y fecha</option>
     </select>
     <p class="ayuda" id="hora-estado" aria-live="polite"></p>
-    {% for e in form.hora.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% for e in form.hora.errors %}<p class="error">{{ icono('aviso', 'icono-chico') }}{{ e }}</p>{% endfor %}
   </div>
-  <button type="submit">Reservar</button>
+  <div class="formulario-pie">
+    <button type="submit" class="boton-grande">Reservar turno {{ icono('flecha') }}</button>
+  </div>
 </form>
+{% endblock %}
+{% block scripts %}
 <script src="{{ url_for('static', filename='js/disponibilidad.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/reserva.js') }}" defer></script>
 {% endblock %}

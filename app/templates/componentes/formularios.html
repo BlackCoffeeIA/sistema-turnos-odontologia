@@ -1,11 +1,18 @@
-{# Muestra un campo con su etiqueta y su primer error de validación. #}
-{% macro campo(field, autocomplete=None, inputmode=None) %}
-  {% set extra = {'aria-invalid': 'true', 'aria-describedby': field.id ~ '-error'} if field.errors else {} %}
-  <div class="campo{% if field.errors %} campo-error{% endif %}">
+{% from "componentes/iconos.html" import icono %}
+{# Campo con etiqueta, ayuda opcional y su primer error de validación. #}
+{% macro campo(field, autocomplete=None, inputmode=None, ayuda=None, clase='') %}
+  {% set descripcion = [] %}
+  {% if ayuda %}{% set _ = descripcion.append(field.id ~ '-ayuda') %}{% endif %}
+  {% if field.errors %}{% set _ = descripcion.append(field.id ~ '-error') %}{% endif %}
+  {% set extra = {} %}
+  {% if field.errors %}{% set _ = extra.update({'aria-invalid': 'true'}) %}{% endif %}
+  {% if descripcion %}{% set _ = extra.update({'aria-describedby': descripcion|join(' ')}) %}{% endif %}
+  <div class="campo{% if field.errors %} campo-error{% endif %} {{ clase }}">
     {{ field.label }}
     {{ field(autocomplete=autocomplete, inputmode=inputmode, **extra) }}
+    {% if ayuda %}<p class="ayuda" id="{{ field.id }}-ayuda">{{ ayuda }}</p>{% endif %}
     {% if field.errors %}
-      <p class="error" id="{{ field.id }}-error">{{ field.errors[0] }}</p>
+      <p class="error" id="{{ field.id }}-error">{{ icono('aviso', 'icono-chico') }}{{ field.errors[0] }}</p>
     {% endif %}
   </div>
 {% endmacro %}

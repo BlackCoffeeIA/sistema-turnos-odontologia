@@ -27,7 +27,7 @@ def login():
             if usuario.debe_cambiar_password:
                 flash("Por seguridad, elegí una contraseña nueva antes de continuar.", "aviso")
                 return redirect(url_for("auth.cambiar_password"))
-            flash(f"¡Hola, {usuario.nombre}!", "exito")
+            flash(f"Ingresaste como {usuario.nombre_completo}.", "exito")
             destino = request.args.get("next")
             return redirect(destino if es_destino_seguro(destino) else url_dashboard(usuario))
 

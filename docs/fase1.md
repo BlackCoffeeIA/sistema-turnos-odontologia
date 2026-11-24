@@ -89,7 +89,7 @@ Cada fase termina con un commit y un resumen: qué se implementó, cómo se prue
 | **1. Planificación** ✅ | Análisis, decisiones, estructura de carpetas, esquema SQL, diagrama ER, matriz de permisos, plan. |
 | **2. Backend base** ✅ | `config.py` y `.env`, `create_app`, modelos, `flask init-db`, `flask seed`, `flask crear-admin`, login por DNI, registro de clientes, logout, cambio de contraseña obligado, decorador `@rol_requerido`, redirección por rol, CSRF. Tests de autenticación. |
 | **3. Turnos** ✅ | Gestión de servicios y horarios, cálculo de disponibilidad, reservar / reprogramar / cancelar / confirmar / atender con transacción y bloqueo. Endpoint JSON `GET /api/disponibilidad`. Tests de superposición y concurrencia. |
-| **4. Diseño (Impeccable)** | Cargar Impeccable y su contexto, definir sistema visual (paleta, tipografía, tokens CSS, componentes). Primero página pública + login/registro + un dashboard representativo, para validar la identidad visual. Documentar en `docs/diseno.md`. |
+| **4. Diseño (Impeccable)** ✅ | Cargar Impeccable y su contexto, definir sistema visual (paleta, tipografía, tokens CSS, componentes). Primero página pública + login/registro + un dashboard representativo, para validar la identidad visual. Documentar en `docs/diseno.md`. |
 | **5. Integración por roles** | Dashboards y pantallas de admin, recepción, profesional y cliente con datos reales. Calendario mensual, listados con filtros y búsqueda. |
 | **6. Pruebas y documentación** | Pruebas de permisos de los 4 roles, reservas y duplicados, responsive y accesibilidad, usuarios de prueba, README final y guion de demostración. |
 

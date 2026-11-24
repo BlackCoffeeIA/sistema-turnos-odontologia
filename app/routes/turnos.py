@@ -89,6 +89,11 @@ def nuevo():
     form = NuevoTurnoForm()
     _preparar_form_nuevo(form)
     pide_paciente = current_user.rol != "cliente"
+    if request.method == "GET":
+        # Viene de "Reservar con…" en la web pública: preselecciona si el valor es válido.
+        elegido = request.args.get("profesional")
+        if elegido in {c.value for c in form.profesional_dni.choices}:
+            form.profesional_dni.data = elegido
 
     if form.validate_on_submit():
         cliente_dni = form.cliente_dni.data if pide_paciente else current_user.dni
@@ -116,7 +121,7 @@ def nuevo():
                 )
                 return redirect(url_for("turnos.lista"))
 
-    return render_template("turnos/nuevo.html", form=form, pide_paciente=pide_paciente, hoy=hoy())
+    return render_template("turnos/nuevo.html", form=form, pide_paciente=pide_paciente, fecha_minima=hoy())
 
 
 @bp.route("/<turno_id>/reprogramar", methods=["GET", "POST"])
@@ -139,7 +144,7 @@ def reprogramar(turno_id):
             flash("Turno reprogramado. Queda pendiente de confirmación.", "exito")
             return redirect(url_for("turnos.lista"))
 
-    return render_template("turnos/reprogramar.html", form=form, turno=turno, hoy=hoy())
+    return render_template("turnos/reprogramar.html", form=form, turno=turno, fecha_minima=hoy())
 
 
 # ---------------------------------------------------------------------------

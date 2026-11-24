@@ -3,28 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173745">
   <title>{% block titulo %}Clínica Sonrisa Dental{% endblock %}</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+  <meta name="description" content="{% block descripcion %}Reservá tu turno odontológico online y elegí entre los horarios realmente libres de cada profesional.{% endblock %}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/atkinson-hyperlegible-next-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/sonrisa.css') }}">
+  <link rel="icon" href="{{ url_for('static', filename='images/icono.svg') }}" type="image/svg+xml">
+  <script>document.documentElement.classList.add("js");</script>
 </head>
-<body>
-  <header class="barra">
-    <a class="marca" href="{{ url_for('publico.index') }}">Clínica Sonrisa Dental</a>
-    <nav aria-label="Principal">
-      {% if current_user.is_authenticated %}
-        <a href="{{ url_dashboard(current_user) }}">Mi panel</a>
-        <form method="post" action="{{ url_for('auth.logout') }}" class="en-linea">
-          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-          <button type="submit" class="boton-texto">Cerrar sesión</button>
-        </form>
-      {% else %}
-        <a href="{{ url_for('auth.login') }}">Iniciar sesión</a>
-        <a href="{{ url_for('auth.registro') }}">Crear cuenta</a>
-      {% endif %}
-    </nav>
-  </header>
-  <main>
-    {% include "componentes/mensajes.html" %}
-    {% block contenido %}{% endblock %}
-  </main>
+<body class="{% block clase_body %}{% endblock %}">
+<!--
+THESIS: La web lleva al turno como la señalética de una clínica lleva al consultorio: siempre sabés dónde estás y qué sigue. Rechaza el hero genérico con ilustración y la grilla de tarjetas de servicios iguales.
+OWN-WORLD: Placas azul petróleo #173745 con esquinas de 12px y texto blanco grande; una línea de recorrido teal #0F6D73 de 8px que une todo; marcador salmón #E7AB93 «Estás acá»; pictogramas de trazo 2.25 redondeado; Atkinson Hyperlegible Next; grilla de 8px; fondo #F7FAFC con zonas menta #DFF2EE.
+STORY: El paciente entiende que reserva solo, ve el próximo horario libre real de cada profesional y toca Reservar; el personal se orienta en un panel que funciona como directorio del edificio.
+FIRST VIEWPORT: Izquierda, titular de 76px «Tu turno, sin vueltas.», bajada y botón teal «Reservar turno» del que nace la línea que baja por toda la página. Derecha, placa petróleo «Horarios libres» con el próximo horario real de cada profesional como filas de cartel.
+FORM: Señalética de clínica, candidato 3 de 7, seed bc44b53e. Firma: el paso actual de la reserva se extiende sobre la línea de recorrido.
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+-->
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  {% block cuerpo %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/sitio.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

@@ -1,20 +1,37 @@
-{% extends "base.html" %}
+{% extends "base_publico.html" %}
 {% from "componentes/formularios.html" import campo %}
+{% from "componentes/iconos.html" import icono %}
 {% block titulo %}Crear cuenta · Sonrisa Dental{% endblock %}
+{% block mensajes %}{% endblock %}
 {% block contenido %}
-<section class="formulario">
-  <h1>Crear cuenta de paciente</h1>
-  <form method="post" novalidate>
-    {{ form.hidden_tag() }}
-    {{ campo(form.dni, autocomplete="username", inputmode="numeric") }}
-    {{ campo(form.nombre, autocomplete="given-name") }}
-    {{ campo(form.apellido, autocomplete="family-name") }}
-    {{ campo(form.email, autocomplete="email") }}
-    {{ campo(form.telefono, autocomplete="tel") }}
-    {{ campo(form.password, autocomplete="new-password") }}
-    {{ campo(form.confirmar, autocomplete="new-password") }}
-    <button type="submit">Crear cuenta</button>
-  </form>
-  <p>¿Ya tenés cuenta? <a href="{{ url_for('auth.login') }}">Iniciá sesión</a></p>
-</section>
+<div class="acceso">
+  <section class="acceso-cartel" aria-labelledby="titulo-registro">
+    <span class="pictograma">{{ icono('mas') }}</span>
+    <h1 id="titulo-registro">Creá tu cuenta de paciente</h1>
+    <p>Con tu DNI y un email ya podés reservar turnos online.</p>
+    <ul>
+      <li>{{ icono('check') }}Gratis y en un minuto</li>
+      <li>{{ icono('check') }}Tus datos solo los ve la clínica</li>
+    </ul>
+  </section>
+  <section class="acceso-formulario" aria-label="Formulario de registro">
+    {% include "componentes/mensajes.html" %}
+    <form method="post" novalidate class="formulario">
+      {{ form.hidden_tag() }}
+      <div class="registro-grilla">
+        {{ campo(form.dni, autocomplete="username", inputmode="numeric", ayuda="Sin puntos ni espacios.", clase="ancho-completo") }}
+        {{ campo(form.nombre, autocomplete="given-name") }}
+        {{ campo(form.apellido, autocomplete="family-name") }}
+        {{ campo(form.email, autocomplete="email", clase="ancho-completo") }}
+        {{ campo(form.telefono, autocomplete="tel", inputmode="tel", clase="ancho-completo") }}
+        {{ campo(form.password, autocomplete="new-password", ayuda="Mínimo 8 caracteres.") }}
+        {{ campo(form.confirmar, autocomplete="new-password") }}
+      </div>
+      <div class="formulario-pie">
+        <button type="submit" class="boton-grande">Crear cuenta {{ icono('flecha') }}</button>
+      </div>
+    </form>
+    <p class="acceso-alternativa">¿Ya tenés cuenta? <a href="{{ url_for('auth.login') }}"><strong>Iniciá sesión</strong></a></p>
+  </section>
+</div>
 {% endblock %}

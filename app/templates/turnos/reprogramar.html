@@ -13,7 +13,7 @@
   {{ form.hidden_tag() }}
   <div class="campo{% if form.fecha.errors %} campo-error{% endif %}">
     {{ form.fecha.label }}
-    {{ form.fecha(min=hoy.isoformat()) }}
+    {{ form.fecha(min=fecha_minima.isoformat()) }}
     {% for e in form.fecha.errors %}<p class="error">{{ e }}</p>{% endfor %}
   </div>
   <div class="campo{% if form.hora.errors %} campo-error{% endif %}">
