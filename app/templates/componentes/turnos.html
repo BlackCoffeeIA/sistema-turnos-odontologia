@@ -1,0 +1,23 @@
+{% macro estado(valor) %}
+  <span class="estado estado-{{ valor }}">{{ valor|capitalize }}</span>
+{% endmacro %}
+
+{# Botones de acción. Solo se muestran los permitidos; el servidor vuelve a validar al recibirlos. #}
+{% macro acciones(turno, volver) %}
+  {% set permitidas = acciones_permitidas(current_user, turno) %}
+  <div class="acciones">
+    {% for accion, texto in [('confirmar', 'Confirmar'), ('atender', 'Marcar atendido'), ('cancelar', 'Cancelar')] %}
+      {% if accion in permitidas %}
+        <form method="post" action="{{ url_for('turnos.cambiar_estado', turno_id=turno.id, accion=accion) }}"
+              {% if accion == 'cancelar' %}data-confirmar="¿Cancelar el turno del {{ turno.fecha.strftime('%d/%m') }} a las {{ turno.hora_inicio.strftime('%H:%M') }}?"{% endif %}>
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="volver" value="{{ volver }}">
+          <button type="submit" class="{{ 'boton-secundario' if accion == 'cancelar' else '' }}">{{ texto }}</button>
+        </form>
+      {% endif %}
+    {% endfor %}
+    {% if 'reprogramar' in permitidas %}
+      <a class="boton boton-secundario" href="{{ url_for('turnos.reprogramar', turno_id=turno.id) }}">Reprogramar</a>
+    {% endif %}
+  </div>
+{% endmacro %}

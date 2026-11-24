@@ -1,0 +1,24 @@
+{% extends "base_panel.html" %}
+{% block titulo_panel %}Horarios{% endblock %}
+{% block contenido_panel %}
+<h1>Horarios de los profesionales</h1>
+<div class="tabla-contenedor">
+  <table>
+    <thead><tr><th scope="col">Profesional</th><th scope="col">Especialidad</th><th scope="col">Franjas semanales</th><th scope="col"></th></tr></thead>
+    <tbody>
+      {% for p in profesionales %}
+      <tr>
+        <td>{{ p.usuario.nombre_completo }}{% if not p.usuario.activo %} <small>(inactivo)</small>{% endif %}</td>
+        <td>{{ p.especialidad }}</td>
+        <td>
+          {% for h in p.horarios %}{{ h.nombre_dia[:3] }} {{ h.hora_inicio.strftime('%H:%M') }}–{{ h.hora_fin.strftime('%H:%M') }}{{ ', ' if not loop.last }}{% else %}Sin horarios{% endfor %}
+        </td>
+        <td><a class="boton boton-secundario" href="{{ url_for('admin.horarios_profesional', dni=p.dni) }}">Configurar</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">No hay profesionales cargados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

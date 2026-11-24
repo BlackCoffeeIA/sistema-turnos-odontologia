@@ -37,3 +37,5 @@ class TestConfig(Config):
     SQLALCHEMY_DATABASE_URI = "sqlite://"
     SQLALCHEMY_ENGINE_OPTIONS = {}
     WTF_CSRF_ENABLED = False
+    # Hash rápido solo para que los tests no tarden; la app real usa scrypt.
+    PASSWORD_HASH_METHOD = "pbkdf2:sha256:1000"

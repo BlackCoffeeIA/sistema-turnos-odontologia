@@ -2,12 +2,13 @@
 
 Los emails usan el dominio reservado .test, que no existe en internet.
 """
-from datetime import time
+from datetime import datetime, time, timedelta
 
 from app.extensions import db
-from app.models import HorarioProfesional, Servicio, Usuario
-from app.services import usuarios_service
+from app.models import HorarioProfesional, Servicio, Turno, Usuario
+from app.services import turnos_service, usuarios_service
 from app.services.errores import ErrorNegocio
+from app.utils.fechas import hoy
 
 PASSWORD_DEMO = "Sonrisa2026"
 
@@ -59,6 +60,56 @@ SERVICIOS = [
 ]
 
 
+# Turnos de ejemplo, relativos a la fecha de hoy:
+# (paciente, profesional, servicio, días desde hoy, minutos desde el inicio de la franja, estado)
+# Días positivos: se reservan con el servicio real (respetan todas las reglas).
+# Días negativos: historial cargado directamente (no se puede reservar en el pasado).
+TURNOS = [
+    ("40000001", "30000001", "Consulta y diagnóstico", 1, 0, "confirmado"),
+    ("40000002", "30000001", "Limpieza dental", 1, 30, "pendiente"),
+    ("40000002", "30000002", "Control de ortodoncia", 2, 60, "pendiente"),
+    ("40000003", "30000003", "Tratamiento de conducto", 3, 0, "confirmado"),
+    ("40000001", "30000001", "Arreglo de caries", 7, 60, "pendiente"),
+    ("40000001", "30000001", "Limpieza dental", -7, 0, "atendido"),
+    ("40000003", "30000003", "Consulta y diagnóstico", -10, 30, "atendido"),
+    ("40000002", "30000002", "Consulta y diagnóstico", -14, 0, "cancelado"),
+]
+
+
+def _dia_con_atencion(profesional_dni, dias_desde_hoy):
+    """Primer día que atiende el profesional, buscando desde hoy + dias (hacia atrás si es negativo)."""
+    dias_que_atiende = {dia for dia, _, _ in HORARIOS[profesional_dni]}
+    paso = 1 if dias_desde_hoy > 0 else -1
+    fecha = hoy() + timedelta(days=dias_desde_hoy)
+    while fecha.weekday() not in dias_que_atiende:
+        fecha += timedelta(days=paso)
+    inicio_franja = min(i for dia, i, _ in HORARIOS[profesional_dni] if dia == fecha.weekday())
+    return fecha, inicio_franja
+
+
+def _cargar_turnos():
+    admin = db.session.get(Usuario, "10000001")
+    servicios = {s.nombre: s for s in Servicio.query}
+    for cliente, profesional, nombre_servicio, dias, desplazamiento, estado in TURNOS:
+        servicio = servicios[nombre_servicio]
+        fecha, inicio_franja = _dia_con_atencion(profesional, dias)
+        inicio = datetime.combine(fecha, inicio_franja) + timedelta(minutes=desplazamiento)
+        if dias > 0:
+            turno = turnos_service.reservar(
+                admin, cliente_dni=cliente, profesional_dni=profesional,
+                servicio_id=servicio.id, fecha=fecha, hora_inicio=inicio.time(),
+            )
+            if estado == "confirmado":
+                turnos_service.confirmar(admin, turno.id)
+        else:
+            fin = inicio + timedelta(minutes=servicio.duracion_minutos)
+            db.session.add(Turno(
+                cliente_dni=cliente, profesional_dni=profesional, servicio_id=servicio.id,
+                fecha=fecha, hora_inicio=inicio.time(), hora_fin=fin.time(), estado=estado,
+            ))
+    db.session.commit()
+
+
 def cargar_datos_de_ejemplo() -> str:
     if db.session.query(Usuario.dni).first() is not None:
         raise ErrorNegocio(
@@ -84,8 +135,9 @@ def cargar_datos_de_ejemplo() -> str:
         db.session.add(Servicio(nombre=nombre, descripcion=descripcion, duracion_minutos=duracion))
 
     db.session.commit()
+    _cargar_turnos()
     return (
         f"Datos cargados: {len(USUARIOS) + len(PROFESIONALES)} usuarios, "
-        f"{len(PROFESIONALES)} profesionales, {len(SERVICIOS)} servicios. "
+        f"{len(PROFESIONALES)} profesionales, {len(SERVICIOS)} servicios, {len(TURNOS)} turnos. "
         f"Contraseña de todas las cuentas: {PASSWORD_DEMO}"
     )

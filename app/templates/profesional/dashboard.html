@@ -1,6 +1,8 @@
 {% extends "base_panel.html" %}
 {% block titulo_panel %}Mi agenda{% endblock %}
 {% block contenido_panel %}
-<h2>Mi agenda</h2>
-<p>Las secciones de este panel se agregan en las próximas fases del proyecto.</p>
+<p class="rol">{{ current_user.nombre_rol }}</p>
+<h1>Hola, {{ current_user.nombre }}</h1>
+<p>Consultá y gestioná tus turnos desde el menú.</p>
+<p>El resumen de este panel se completa en la Fase 5.</p>
 {% endblock %}

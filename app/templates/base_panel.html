@@ -1,10 +1,19 @@
 {% extends "base.html" %}
 {% block titulo %}{% block titulo_panel %}Panel{% endblock %} · Sonrisa Dental{% endblock %}
 {% block contenido %}
+{# Cada rol ve solo sus secciones. El servidor igual valida el acceso a cada una. #}
+{% set rol = current_user.rol %}
+<nav class="menu-panel" aria-label="Secciones del panel">
+  <a href="{{ url_dashboard(current_user) }}">Inicio</a>
+  <a href="{{ url_for('turnos.lista') }}">{{ 'Mis turnos' if rol in ('cliente', 'profesional') else 'Turnos' }}</a>
+  <a href="{{ url_for('turnos.nuevo') }}">{{ 'Reservar turno' if rol == 'cliente' else 'Nuevo turno' }}</a>
+  {% if rol == 'admin' %}
+    <a href="{{ url_for('admin.servicios') }}">Servicios</a>
+    <a href="{{ url_for('admin.horarios') }}">Horarios</a>
+  {% endif %}
+  <a href="{{ url_for('auth.cambiar_password') }}">Cambiar contraseña</a>
+</nav>
 <section class="panel">
-  <p class="rol">{{ current_user.nombre_rol }}</p>
-  <h1>Hola, {{ current_user.nombre }}</h1>
   {% block contenido_panel %}{% endblock %}
-  <p><a href="{{ url_for('auth.cambiar_password') }}">Cambiar mi contraseña</a></p>
 </section>
 {% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base_panel.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% block titulo_panel %}Editar servicio{% endblock %}
+{% block contenido_panel %}
+<h1>Editar servicio</h1>
+<p>Si cambiás la duración, los turnos ya reservados conservan su horario; el cambio aplica a las reservas nuevas.</p>
+<form method="post" novalidate class="formulario">
+  {{ form.hidden_tag() }}
+  {{ campo(form.nombre) }}
+  {{ campo(form.descripcion) }}
+  {{ campo(form.duracion_minutos) }}
+  <button type="submit">Guardar cambios</button>
+  <a href="{{ url_for('admin.servicios') }}">Volver</a>
+</form>
+{% endblock %}

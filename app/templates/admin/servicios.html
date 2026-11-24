@@ -1,0 +1,39 @@
+{% extends "base_panel.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% block titulo_panel %}Servicios{% endblock %}
+{% block contenido_panel %}
+<h1>Servicios odontológicos</h1>
+
+<div class="tabla-contenedor">
+  <table>
+    <thead><tr><th scope="col">Servicio</th><th scope="col">Duración</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+    <tbody>
+      {% for s in servicios %}
+      <tr>
+        <td><strong>{{ s.nombre }}</strong>{% if s.descripcion %}<br><small>{{ s.descripcion }}</small>{% endif %}</td>
+        <td>{{ s.duracion_minutos }} min</td>
+        <td><span class="estado {{ 'estado-confirmado' if s.activo else 'estado-cancelado' }}">{{ 'Activo' if s.activo else 'Inactivo' }}</span></td>
+        <td class="acciones">
+          <a class="boton boton-secundario" href="{{ url_for('admin.editar_servicio', servicio_id=s.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('admin.estado_servicio', servicio_id=s.id, activo=not s.activo) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="boton-secundario">{{ 'Desactivar' if s.activo else 'Activar' }}</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">Todavía no hay servicios cargados.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Agregar servicio</h2>
+<form method="post" novalidate class="formulario">
+  {{ form.hidden_tag() }}
+  {{ campo(form.nombre) }}
+  {{ campo(form.descripcion) }}
+  {{ campo(form.duracion_minutos) }}
+  <button type="submit">Agregar servicio</button>
+</form>
+{% endblock %}

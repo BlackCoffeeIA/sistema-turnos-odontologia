@@ -1,0 +1,31 @@
+{% extends "base_panel.html" %}
+{% block titulo_panel %}Reprogramar turno{% endblock %}
+{% block contenido_panel %}
+<h1>Reprogramar turno</h1>
+<p>
+  <strong>{{ turno.servicio.nombre }}</strong> con {{ turno.profesional.usuario.nombre_completo }}<br>
+  Actual: {{ turno.fecha.strftime('%d/%m/%Y') }} a las {{ turno.hora_inicio.strftime('%H:%M') }}
+  {% if current_user.rol != 'cliente' %}· Paciente: {{ turno.cliente.nombre_completo }}{% endif %}
+</p>
+
+<form method="post" novalidate class="formulario" id="form-turno"
+      data-api="{{ url_for('api.disponibilidad') }}" data-excluir="{{ turno.id }}">
+  {{ form.hidden_tag() }}
+  <div class="campo{% if form.fecha.errors %} campo-error{% endif %}">
+    {{ form.fecha.label }}
+    {{ form.fecha(min=hoy.isoformat()) }}
+    {% for e in form.fecha.errors %}<p class="error">{{ e }}</p>{% endfor %}
+  </div>
+  <div class="campo{% if form.hora.errors %} campo-error{% endif %}">
+    <label for="hora">Nuevo horario</label>
+    <select name="hora" id="hora" data-seleccionada="{{ form.hora.data or '' }}" required>
+      <option value="">Elegí una fecha</option>
+    </select>
+    <p class="ayuda" id="hora-estado" aria-live="polite"></p>
+    {% for e in form.hora.errors %}<p class="error">{{ e }}</p>{% endfor %}
+  </div>
+  <button type="submit">Guardar cambio</button>
+  <a href="{{ url_for('turnos.lista') }}">Volver</a>
+</form>
+<script src="{{ url_for('static', filename='js/disponibilidad.js') }}" defer></script>
+{% endblock %}

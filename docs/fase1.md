@@ -74,7 +74,11 @@ Dentro de **una sola transacción**:
    `fecha = :f AND hora_inicio < :fin AND hora_fin > :inicio`.
 4. Si no hay → `INSERT` + `COMMIT`. Si hay → `ROLLBACK` y mensaje de error.
 
-Los turnos cancelados no cuentan en el paso 3, por eso liberan el horario. La reprogramación usa el mismo flujo. También se impide que un mismo cliente tenga dos turnos superpuestos.
+Los turnos cancelados no cuentan en el paso 3, por eso liberan el horario. La reprogramación usa el mismo flujo. También se impide que un mismo cliente tenga dos turnos superpuestos (se bloquea también su fila, siempre después de la del profesional, para no generar bloqueos cruzados).
+
+**Detalle importante (descubierto en la Fase 3):** con el nivel de aislamiento por defecto de InnoDB (`REPEATABLE READ`), una transacción ve los datos "congelados" desde su primera lectura. En una petición web, esa primera lectura ocurre antes de reservar (al cargar el usuario de la sesión), así que una consulta normal en el paso 3 podría no ver un turno recién guardado por otra persona. Por eso la búsqueda de superposición también es una **lectura con bloqueo** (`FOR UPDATE`), que siempre lee la versión más reciente.
+
+**Cómo se comprobó:** `tests/test_concurrencia_mysql.py` lanza 8 reservas simultáneas del mismo horario contra MySQL real, con una pausa artificial entre validar e insertar para agrandar la ventana de carrera. Resultado: exactamente 1 reserva y 7 rechazos con un mensaje claro. Como control, al quitar el bloqueo del profesional el mismo test falla: 7 de 8 intentos terminan en *deadlock* de MySQL.
 
 ## 5. Plan por fases
 
@@ -84,7 +88,7 @@ Cada fase termina con un commit y un resumen: qué se implementó, cómo se prue
 |---|---|
 | **1. Planificación** ✅ | Análisis, decisiones, estructura de carpetas, esquema SQL, diagrama ER, matriz de permisos, plan. |
 | **2. Backend base** ✅ | `config.py` y `.env`, `create_app`, modelos, `flask init-db`, `flask seed`, `flask crear-admin`, login por DNI, registro de clientes, logout, cambio de contraseña obligado, decorador `@rol_requerido`, redirección por rol, CSRF. Tests de autenticación. |
-| **3. Turnos** | Gestión de servicios y horarios, cálculo de disponibilidad, reservar / reprogramar / cancelar / confirmar / atender con transacción y bloqueo. Endpoint JSON `GET /api/disponibilidad`. Tests de superposición y concurrencia. |
+| **3. Turnos** ✅ | Gestión de servicios y horarios, cálculo de disponibilidad, reservar / reprogramar / cancelar / confirmar / atender con transacción y bloqueo. Endpoint JSON `GET /api/disponibilidad`. Tests de superposición y concurrencia. |
 | **4. Diseño (Impeccable)** | Cargar Impeccable y su contexto, definir sistema visual (paleta, tipografía, tokens CSS, componentes). Primero página pública + login/registro + un dashboard representativo, para validar la identidad visual. Documentar en `docs/diseno.md`. |
 | **5. Integración por roles** | Dashboards y pantallas de admin, recepción, profesional y cliente con datos reales. Calendario mensual, listados con filtros y búsqueda. |
 | **6. Pruebas y documentación** | Pruebas de permisos de los 4 roles, reservas y duplicados, responsive y accesibilidad, usuarios de prueba, README final y guion de demostración. |

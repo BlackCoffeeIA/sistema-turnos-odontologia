@@ -31,3 +31,21 @@ button, .boton { display: inline-block; padding: .6rem 1.2rem; font: inherit; co
 .mensaje-error { background: #F9E1E1; color: var(--error); }
 .mensaje-aviso { background: #FDF0E8; }
 .rol { margin: 0; text-transform: uppercase; font-size: .8rem; letter-spacing: .05em; }
+
+.menu-panel { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--suave); }
+.boton-secundario, button.boton-secundario { background: #fff; color: var(--primario); border: 1px solid var(--primario); }
+.campo select, .campo textarea, .filtros select { padding: .6rem; font: inherit; border: 1px solid #8AA5A8; border-radius: 6px; background: #fff; }
+.ayuda { margin: 0; font-size: .9rem; }
+.filtros { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-bottom: 1rem; }
+.filtros label { display: flex; flex-direction: column; gap: .25rem; }
+.tabla-contenedor { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; background: #fff; }
+th, td { padding: .6rem; text-align: left; border-bottom: 1px solid var(--suave); vertical-align: top; }
+.acciones { display: flex; flex-wrap: wrap; gap: .4rem; }
+.acciones form { margin: 0; }
+.acciones button, .acciones .boton { padding: .35rem .7rem; font-size: .9rem; }
+.estado { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.estado-pendiente { background: #FDF0E8; color: #7A3E22; }
+.estado-confirmado { background: var(--suave); color: #0B5257; }
+.estado-atendido { background: #E3E8F0; color: var(--secundario); }
+.estado-cancelado { background: #F3E3E3; color: #8A2424; }

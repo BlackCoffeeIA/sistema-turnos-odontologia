@@ -1,5 +1,5 @@
 from app.extensions import db
-from app.models import HorarioProfesional, Profesional, Servicio, Usuario
+from app.models import HorarioProfesional, Profesional, Servicio, Turno, Usuario
 from app.seed import PASSWORD_DEMO
 
 
@@ -11,6 +11,8 @@ def test_seed_carga_datos_de_ejemplo(app):
     assert Profesional.query.count() == 3
     assert Servicio.query.count() == 7
     assert HorarioProfesional.query.count() > 0
+    assert Turno.query.count() == 8
+    assert {t.estado for t in Turno.query} == {"pendiente", "confirmado", "atendido", "cancelado"}
     assert {u.rol for u in Usuario.query} == {"admin", "recepcion", "profesional", "cliente"}
     assert db.session.get(Usuario, "10000001").check_password(PASSWORD_DEMO)
 

@@ -1,0 +1,42 @@
+{% extends "base_panel.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% block titulo_panel %}Horarios de {{ profesional.usuario.nombre_completo }}{% endblock %}
+{% block contenido_panel %}
+<h1>Horarios de {{ profesional.usuario.nombre_completo }}</h1>
+<p>{{ profesional.especialidad }} · Los turnos se ofrecen en bloques de 30 minutos dentro de cada franja.</p>
+
+<div class="tabla-contenedor">
+  <table>
+    <thead><tr><th scope="col">Día</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col"></th></tr></thead>
+    <tbody>
+      {% for h in profesional.horarios %}
+      <tr>
+        <td>{{ h.nombre_dia }}</td>
+        <td>{{ h.hora_inicio.strftime('%H:%M') }}</td>
+        <td>{{ h.hora_fin.strftime('%H:%M') }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin.eliminar_franja', franja_id=h.id) }}"
+                data-confirmar="¿Eliminar la franja del {{ h.nombre_dia }} {{ h.hora_inicio.strftime('%H:%M') }}–{{ h.hora_fin.strftime('%H:%M') }}?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="boton-secundario">Eliminar</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="4">Este profesional todavía no tiene horarios.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Agregar franja</h2>
+<form method="post" novalidate class="formulario">
+  {{ form.hidden_tag() }}
+  {{ campo(form.dia_semana) }}
+  {{ campo(form.hora_inicio) }}
+  {{ campo(form.hora_fin) }}
+  <button type="submit">Agregar franja</button>
+</form>
+<p><a href="{{ url_for('admin.horarios') }}">Volver a todos los horarios</a></p>
+<script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
+{% endblock %}

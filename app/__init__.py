@@ -26,18 +26,22 @@ def create_app(config_class=Config):
     login_manager.session_protection = "strong"
 
     from app import models  # noqa: F401  (registra las tablas)
-    from app.routes import auth, publico
+    from app.routes import admin_agenda, auth, publico, turnos  # noqa: F401
     from app.routes.paneles import BLUEPRINTS
+    from app.services.turnos_service import acciones_permitidas
 
     app.register_blueprint(publico.bp)
     app.register_blueprint(auth.bp)
-    for bp in BLUEPRINTS:
+    app.register_blueprint(turnos.bp)
+    app.register_blueprint(turnos.api_bp)
+    for bp in BLUEPRINTS:  # admin_agenda agrega sus rutas a admin_bp antes de registrarlo
         app.register_blueprint(bp)
 
     from app.cli import registrar_comandos
     registrar_comandos(app)
 
     app.jinja_env.globals["url_dashboard"] = url_dashboard
+    app.jinja_env.globals["acciones_permitidas"] = acciones_permitidas
 
     @app.before_request
     def forzar_cambio_de_password():

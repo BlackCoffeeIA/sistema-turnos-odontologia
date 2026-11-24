@@ -1,3 +1,4 @@
+from flask import current_app
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -55,7 +56,8 @@ class Usuario(UserMixin, db.Model):
 
     # --- Contraseñas (hash seguro de Werkzeug, nunca texto plano) ---
     def set_password(self, password: str) -> None:
-        self.password_hash = generate_password_hash(password)
+        metodo = current_app.config.get("PASSWORD_HASH_METHOD", "scrypt")
+        self.password_hash = generate_password_hash(password, method=metodo)
 
     def check_password(self, password: str) -> bool:
         return check_password_hash(self.password_hash, password)

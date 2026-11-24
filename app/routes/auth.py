@@ -1,6 +1,4 @@
 """Inicio de sesión, registro de clientes, cierre de sesión y cambio de contraseña."""
-from urllib.parse import urlsplit
-
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
@@ -8,16 +6,9 @@ from app.forms.auth import CambiarPasswordForm, LoginForm, RegistroForm
 from app.services import usuarios_service
 from app.services.errores import ErrorNegocio
 from app.utils.decoradores import url_dashboard
+from app.utils.navegacion import es_destino_seguro
 
 bp = Blueprint("auth", __name__)
-
-
-def _es_destino_seguro(destino) -> bool:
-    """Evita redirecciones a otros sitios: solo rutas internas como '/cliente/'."""
-    if not destino or not destino.startswith("/") or destino.startswith("//"):
-        return False
-    partes = urlsplit(destino)
-    return not partes.scheme and not partes.netloc
 
 
 @bp.route("/login", methods=["GET", "POST"])
@@ -38,7 +29,7 @@ def login():
                 return redirect(url_for("auth.cambiar_password"))
             flash(f"¡Hola, {usuario.nombre}!", "exito")
             destino = request.args.get("next")
-            return redirect(destino if _es_destino_seguro(destino) else url_dashboard(usuario))
+            return redirect(destino if es_destino_seguro(destino) else url_dashboard(usuario))
 
     return render_template("auth/login.html", form=form)
 

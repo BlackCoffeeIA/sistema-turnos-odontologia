@@ -5,7 +5,7 @@ Sistema web de gestión para una clínica odontológica ficticia. Trabajo práct
 - **Web pública:** servicios, profesionales, contacto, registro e inicio de sesión.
 - **Sistema privado:** gestión de turnos, usuarios y servicios para cuatro roles: administrador, recepción, profesional y cliente.
 
-> Estado: **Fase 2 (backend base) completa.** Ya funcionan el login por DNI, el registro de pacientes, los permisos por rol y la carga de datos de ejemplo. Los turnos llegan en la Fase 3 y el diseño visual en la Fase 4.
+> Estado: **Fase 3 (sistema de turnos) completa.** Funcionan el login por DNI, los permisos por rol, la gestión de servicios y horarios, y las reservas con disponibilidad real, reprogramación, cancelación, confirmación y atención. El diseño visual llega en la Fase 4 y los paneles completos de cada rol en la Fase 5.
 
 ## Stack
 
@@ -64,6 +64,16 @@ Get-Content docs\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root sonrisa_denta
 | `flask --app run crear-admin` | Crea un administrador nuevo (pregunta los datos). |
 | `python -m pytest` | Ejecuta las pruebas automáticas (usan SQLite en memoria, no tocan MySQL). |
 
+### Prueba de reservas simultáneas contra MySQL
+
+SQLite no soporta bloqueos de fila, así que la prueba de concurrencia necesita MySQL real y una base **de prueba** (se borra y se recrea en cada ejecución):
+
+```powershell
+C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS sonrisa_dental_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+$env:MYSQL_TEST_URL = "mysql+pymysql://root:@localhost:3306/sonrisa_dental_test?charset=utf8mb4"
+python -m pytest tests/test_concurrencia_mysql.py -v
+```
+
 ## Usuarios de prueba
 
 Todos los datos son ficticios. Contraseña de todas las cuentas: **`Sonrisa2026`**
@@ -78,6 +88,14 @@ Todos los datos son ficticios. Contraseña de todas las cuentas: **`Sonrisa2026`
 | Paciente | 40000001 | Martín Gómez |
 | Paciente | 40000002 | Sofía Rinaldi |
 | Paciente | 40000003 | Tomás Acosta |
+
+## Sistema de turnos
+
+- Turnos en bloques de 30 minutos dentro de las franjas semanales de cada profesional. Los servicios duran 30, 60 o 90 minutos.
+- El formulario de reserva solo ofrece horarios realmente libres (`GET /api/disponibilidad`), y el servidor vuelve a validar todo al guardar.
+- Sin superposiciones por profesional ni por paciente, incluso con reservas simultáneas (transacción + `SELECT … FOR UPDATE`).
+- Estados: pendiente → confirmado → atendido, o cancelado. Cancelar libera el horario; reprogramar conserva el mismo turno y lo vuelve a pendiente.
+- El `seed` carga 8 turnos de ejemplo con fechas relativas al día en que se ejecuta.
 
 ## Seguridad implementada
 
