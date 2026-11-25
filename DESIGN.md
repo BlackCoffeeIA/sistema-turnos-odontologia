@@ -11,6 +11,8 @@ colors:
   salmon-claro: "#F8E3DA"
   menta: "#DFF2EE"
   menta-borde: "#BFDDD6"
+  menta-tenue: "#EEF8F5"
+  borde-suave: "#DCEAE8"
   fondo: "#F7FAFC"
   blanco: "#FFFFFF"
   tinta: "#173745"
@@ -23,40 +25,40 @@ colors:
   estado-atendido-fondo: "#E4EAEE"
 typography:
   display:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(2.5rem, 2rem + 3.6vw, 4.75rem)"
     fontWeight: 800
     lineHeight: 1.1
     letterSpacing: "-0.025em"
   headline:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(1.875rem, 1.5rem + 1.8vw, 2.875rem)"
     fontWeight: 800
     lineHeight: 1.1
     letterSpacing: "-0.02em"
   title:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "1.375rem"
     fontWeight: 700
     lineHeight: 1.1
     letterSpacing: "-0.01em"
   body:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "1.125rem"
     fontWeight: 400
     lineHeight: 1.55
   label:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "0.9375rem"
     fontWeight: 700
     lineHeight: 1.2
   marcador:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "0.8125rem"
     fontWeight: 800
     lineHeight: 1.2
   cifra:
-    fontFamily: "Atkinson Hyperlegible Next, Segoe UI, system-ui, sans-serif"
+    fontFamily: "Inter, Segoe UI, system-ui, sans-serif"
     fontSize: "clamp(2rem, 1.6rem + 1.8vw, 3rem)"
     fontWeight: 800
     lineHeight: 1
@@ -179,11 +181,17 @@ components:
 
 Fuente de verdad: `app/static/css/sonrisa.css` (tokens en `:root`). Este documento describe lo construido en la Fase 4; si el CSS y este archivo difieren, se corrige el que quedó atrás, no se inventa un tercero.
 
+## Dos superficies, dos mundos (por ahora)
+
+- **Web pública → «Clínica de barrio luminosa».** Rediseño fijado por el usuario con una maqueta y `REDISENO_UI_UX_SONRISA_DENTAL_CLAUDE.md`; contrato en `app/templates/base.html`. Ver la sección «Web pública» al final.
+- **Paneles privados → «Señalética de clínica»** (todo lo que sigue desde Overview). Se mantiene hasta que el usuario apruebe una base visual compartida para los paneles.
+- Compartido: paleta, tokens de `:root`, Inter, pictogramas de `componentes/iconos.html`, botones, campos, fichas de duración y estados.
+
 ## Overview
 
 **Creative North Star: "Señalética de clínica"**
 
-La web lleva al turno como los carteles de un edificio llevan al consultorio: siempre sabés dónde estás y qué sigue. El sistema se arma con tres materiales de señalética real: **placas** azul petróleo con texto blanco grande, una **línea de recorrido** teal de 8 px que une las secciones como paradas, y un **marcador salmón «Estás acá»** que solo aparece donde está el usuario. Los pictogramas son propios (grilla de 24, trazo 2.25 redondeado) y la tipografía es Atkinson Hyperlegible Next, autohospedada, elegida por legibilidad para adultos mayores en el celular.
+La web lleva al turno como los carteles de un edificio llevan al consultorio: siempre sabés dónde estás y qué sigue. El sistema se arma con tres materiales de señalética real: **placas** azul petróleo con texto blanco grande, una **línea de recorrido** teal de 8 px que une las secciones como paradas, y un **marcador salmón «Estás acá»** que solo aparece donde está el usuario. Los pictogramas son propios (grilla de 24, trazo 2.25 redondeado) y la tipografía es Inter (antes Atkinson Hyperlegible Next), autohospedada.
 
 La densidad es generosa: cuerpo de 18 px, controles de 56 px de alto, todo medido en módulos enteros de 8 px. La información se presenta como filas de cartel separadas por filetes de 2 px, no como grillas de tarjetas iguales. La profundidad es mínima y física: una placa apenas se despega de la pared; nada flota.
 
@@ -364,3 +372,23 @@ Contenedor blanco con borde menta de 2 px y 12 px de radio, scroll horizontal; c
 - **Don't** agregar rótulos chicos en mayúsculas sobre los títulos de sección: el título de la parada ya dice dónde estás. Las mayúsculas quedan para el `cartel-calle`.
 
 Fase 5: los paneles de los cuatro roles, el calendario, la gestión de usuarios y «Mis datos» extienden este sistema sin agregar colores ni tipografías (ver «Paneles por rol»).
+
+
+## Web pública — «Clínica de barrio luminosa»
+
+**North Star:** una clínica de barrio luminosa y cercana, donde reservar es lo más obvio de la página. Superficies blancas sobre `fondo`, zonas amplias en `menta-tenue` (`#EEF8F5`) con curvas de 24–56 px, teal para actuar, petróleo para el texto. Sin línea de recorrido.
+
+- **Encabezado:** sticky, blanco al 92 % con desenfoque, filete `borde-suave`. Menú: Inicio, Servicios, Profesionales, Cómo reservar y Contacto, en 600 a 1rem. Hover menta tenue; la sección visible lleva un subrayado teal de 3 px (`aria-current="location"`, lo marca `sitio.js`). Acciones: «Iniciar sesión» secundario + «Reservar turno» teal (o «Mi panel»). Bajo 70rem colapsa en «Menú».
+- **Hero:** fondo menta tenue con esquinas inferiores redondeadas. H1 en Inter 750, de 40 a 64 px, tracking -0.035em, con la segunda línea en teal. Bajada de 2 líneas en `tinta-suave`. Botones grandes (primario y secundario). Tres datos verdaderos con pictograma en un cuadro blanco de 40 px. La foto del consultorio (4:3 o 5:4) tiene la esquina inferior izquierda muy curva (hasta 140 px) y es el único movimiento: se descubre con clip-path en 1.1 s y respeta reduced-motion.
+- **Accesos rápidos:** barra blanca de 20 px de radio, montada sobre el borde del hero. Lleva 4 enlaces reales (ícono teal de 32 px arriba, texto 700 y dato real abajo), separados por filetes. Son 2 columnas en móvil y 4 desde 48rem.
+- **Tarjetas** (`.tarjeta`): blanco, borde `borde-suave` de 1 px, radio 18 px y sombra muy sutil. En hover cambian borde y sombra, nunca se elevan. La grilla `.grilla-tarjetas` es de 1, 2 y 3 columnas.
+  - **Servicio:** ícono en un cuadro menta de 52 px, título de 1.25rem, descripción y ficha de duración al pie. La grilla se cierra con una tarjeta teal (`.tarjeta-cta`) que ocupa las columnas que faltan e invita a reservar.
+  - **Profesional:** iniciales de 72 px, nombre, especialidad en teal, matrícula y descripción. Debajo de un filete van los días y horas, y «Próximo libre» solo si sale de la agenda real. El botón «Ver disponibilidad» ocupa todo el ancho y entra a la reserva con el profesional ya elegido. Va sobre una banda `menta-tenue` redondeada.
+- **Cómo reservar:** 4 pasos con círculo menta (de 64 a 80 px), número en una ficha teal y chevrons `trazo` entre pasos. En móvil van en lista vertical, con el ícono a la izquierda.
+- **Nuestra clínica:** foto con la esquina superior derecha muy curva, dos párrafos y tres valores con pictograma.
+- **Pie:** petróleo con las esquinas superiores redondeadas. Tiene 4 columnas (marca, contacto con `id="contacto"`, horario y enlaces) y el aviso de que la clínica es ficticia.
+- **Reglas:**
+  - Ningún texto, certificación ni cifra inventada: todo número sale de la base.
+  - Nada de rótulos chicos sobre los títulos.
+  - Fotos de personas reales nunca para los profesionales.
+  - Las fotos son ilustrativas y están acreditadas en `app/static/images/CREDITOS.md`.

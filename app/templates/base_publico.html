@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% from "componentes/iconos.html" import icono %}
 {% from "componentes/marca.html" import marca %}
+{% block clase_body %}cuerpo-publico{% endblock %}
 {% block cuerpo %}
 {% set inicio = url_for('publico.index') %}
 {% set en_inicio = request.endpoint == 'publico.index' %}
+{% set ancla = '' if en_inicio else inicio %}
 <header class="encabezado">
   <div class="contenedor">
     {{ marca(inicio) }}
@@ -12,17 +14,19 @@
     </button>
     <nav class="nav-principal" id="nav-principal" aria-label="Principal">
       <ul>
-        <li><a href="{{ '' if en_inicio else inicio }}#servicios">Servicios</a></li>
-        <li><a href="{{ '' if en_inicio else inicio }}#profesionales">Profesionales</a></li>
-        <li><a href="{{ '' if en_inicio else inicio }}#como-reservar">Cómo reservar</a></li>
-        <li><a href="{{ '' if en_inicio else inicio }}#contacto">Contacto</a></li>
+        <li><a href="{{ ancla }}#inicio">Inicio</a></li>
+        <li><a href="{{ ancla }}#servicios">Servicios</a></li>
+        <li><a href="{{ ancla }}#profesionales">Profesionales</a></li>
+        <li><a href="{{ ancla }}#como-reservar">Cómo reservar</a></li>
+        <li><a href="{{ ancla }}#contacto">Contacto</a></li>
       </ul>
       <div class="nav-acciones">
         {% if current_user.is_authenticated %}
           <a class="boton boton-secundario" href="{{ url_dashboard(current_user) }}">{{ icono('inicio') }}Mi panel</a>
+          <a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ icono('calendario') }}{{ 'Reservar turno' if current_user.rol == 'cliente' else 'Nuevo turno' }}</a>
         {% else %}
-          <a class="boton boton-secundario" href="{{ url_for('auth.login') }}">Iniciar sesión</a>
-          <a class="boton" href="{{ url_for('auth.login', next=url_for('turnos.nuevo')) }}">Reservar turno</a>
+          <a class="boton boton-secundario" href="{{ url_for('auth.login') }}">{{ icono('persona') }}Iniciar sesión</a>
+          <a class="boton" href="{{ url_for('auth.login', next=url_for('turnos.nuevo')) }}">{{ icono('calendario') }}Reservar turno</a>
         {% endif %}
       </div>
     </nav>
@@ -34,14 +38,38 @@
   {% block contenido %}{% endblock %}
 </main>
 
-<footer class="pie">
-  <div class="contenedor">
-    {{ marca(inicio) }}
+<footer class="pie" id="contacto" aria-labelledby="titulo-pie">
+  <h2 class="visualmente-oculto" id="titulo-pie">Contacto y enlaces</h2>
+  <div class="contenedor pie-grilla">
+    <div class="pie-marca">
+      {{ marca(inicio) }}
+      <p>Clínica odontológica de barrio en Recoleta. Reservá tu turno online, cuando quieras.</p>
+    </div>
+    <div>
+      <h3>Contacto</h3>
+      <ul class="pie-datos">
+        <li>{{ icono('telefono', 'icono-chico') }}<a class="numeros" href="tel:{{ clinica.telefono_link }}">{{ clinica.telefono }}</a></li>
+        <li>{{ icono('email', 'icono-chico') }}<a href="mailto:{{ clinica.email }}">{{ clinica.email }}</a></li>
+        <li>{{ icono('ubicacion', 'icono-chico') }}<span>{{ clinica.direccion }}<br>{{ clinica.ciudad }}</span></li>
+      </ul>
+    </div>
+    <div>
+      <h3>Horario de atención</h3>
+      <table class="pie-horario">
+        <caption class="visualmente-oculto">Horario de atención</caption>
+        <tbody>
+          {% for dias, horas in clinica.horario %}<tr><th scope="row">{{ dias }}</th><td>{{ horas }}</td></tr>{% endfor %}
+          <tr><th scope="row">Domingos</th><td>Cerrado</td></tr>
+        </tbody>
+      </table>
+    </div>
     <nav aria-label="Pie de página">
-      <ul>
+      <h3>Enlaces</h3>
+      <ul class="pie-enlaces">
         <li><a href="{{ inicio }}#servicios">Servicios</a></li>
         <li><a href="{{ inicio }}#profesionales">Profesionales</a></li>
-        <li><a href="{{ inicio }}#contacto">Contacto</a></li>
+        <li><a href="{{ inicio }}#como-reservar">Cómo reservar</a></li>
+        <li><a href="{{ inicio }}#la-clinica">Nuestra clínica</a></li>
         {% if current_user.is_authenticated %}
           <li><a href="{{ url_dashboard(current_user) }}">Mi panel</a></li>
         {% else %}
@@ -50,7 +78,9 @@
         {% endif %}
       </ul>
     </nav>
-    <p class="pie-aviso">Clínica ficticia creada para un trabajo práctico escolar. La dirección, el teléfono, el email y las personas son inventados.</p>
+  </div>
+  <div class="contenedor pie-aviso">
+    <p>Clínica ficticia creada para un trabajo práctico escolar. La dirección, el teléfono, el email y las personas son inventados. Las fotos son ilustrativas (Unsplash).</p>
   </div>
 </footer>
 {% endblock %}

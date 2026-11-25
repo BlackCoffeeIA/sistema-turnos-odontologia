@@ -17,6 +17,12 @@ CLINICA = {
 }
 
 
+@bp.app_context_processor
+def datos_clinica():
+    # El pie de todas las páginas públicas (también login y registro) muestra el contacto.
+    return {"clinica": CLINICA}
+
+
 def url_reserva(**parametros):
     """Destino del botón Reservar: el formulario si hay sesión, el login si no."""
     destino = url_for("turnos.nuevo", **parametros)

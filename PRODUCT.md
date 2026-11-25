@@ -38,6 +38,7 @@ La reserva muestra solo horarios realmente libres, calculados en el servidor a p
 ## Brand Commitments
 
 - Nombre: **Clínica Sonrisa Dental**.
+- Tipografía pedida en el rediseño: **Inter** (autoalojada) en todo el sitio.
 - Paleta obligatoria indicada por el usuario: primario `#0F6D73`, secundario `#173745`, fondo suave `#DFF2EE`, fondo principal `#F7FAFC`, acento `#E7AB93`.
 - Personalidad pedida: clínica odontológica moderna, confiable, limpia y amigable. Interfaz moderna pero sencilla, con mucho espacio, sin abusar de gradientes, animaciones ni tarjetas decorativas.
 
@@ -45,7 +46,7 @@ La reserva muestra solo horarios realmente libres, calculados en el servidor a p
 
 - Profesionales, servicios y horarios ficticios del seed (`app/seed.py`): Valeria Medina (Odontología general), Diego Paredes (Ortodoncia), Carla Ibarra (Endodoncia) y 7 servicios con descripción y duración.
 - Datos de contacto: **ficticios, autorizados por el usuario** (dirección inventada en CABA, teléfono 11 5555-xxxx, email con dominio `.test`, horario coherente con los horarios del seed).
-- **No hay fotos.** El usuario eligió no usar fotografías: ilustraciones propias en SVG y avatares con iniciales.
+- **Fotos:** en el rediseño de la web pública el usuario pidió fotos: se usan dos fotos de licencia libre de Unsplash (consultorio), ilustrativas y acreditadas en `app/static/images/CREDITOS.md`. Los profesionales **no** llevan fotos de personas reales: avatares con iniciales.
 - **No existen** testimonios, reseñas, premios, cifras de pacientes ni obras sociales: no inventarlos.
 
 ## Product Principles

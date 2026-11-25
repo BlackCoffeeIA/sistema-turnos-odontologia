@@ -5,7 +5,7 @@ Sistema web de gestión para una clínica odontológica ficticia. Trabajo práct
 - **Web pública:** servicios, profesionales, contacto, registro e inicio de sesión.
 - **Sistema privado:** gestión de turnos, usuarios y servicios para cuatro roles: administrador, recepción, profesional y cliente.
 
-> Estado: **Fase 5 (pantallas por rol) completa.** Están todos los paneles con datos reales: estadísticas del admin, agenda y buscador de recepción, agenda del profesional, calendario mensual, gestión de usuarios con contraseña temporal y «Mis datos». Falta la Fase 6: pruebas finales, revisión de accesibilidad y guion de demostración.
+> Estado: **Fase 5 completa + rediseño de la web pública** (hero con foto, tarjetas de servicios y profesionales, tipografía Inter). Están todos los paneles con datos reales: estadísticas del admin, agenda y buscador de recepción, agenda del profesional, calendario mensual, gestión de usuarios con contraseña temporal y «Mis datos». Falta la Fase 6: pruebas finales, revisión de accesibilidad y guion de demostración.
 
 ## Stack
 

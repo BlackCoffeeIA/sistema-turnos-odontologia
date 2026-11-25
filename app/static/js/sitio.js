@@ -1,14 +1,14 @@
-// «Estás acá» en la web pública: al bajar, se marca la parada visible en la
-// línea de recorrido y su enlace del menú (aria-current="location").
+// Web pública: al bajar, el enlace del menú de la sección visible queda
+// subrayado (aria-current="location").
 (function () {
-  const paradas = [...document.querySelectorAll(".parada[id]")];
-  if (!paradas.length || !("IntersectionObserver" in window)) return;
-  const enlaces = new Map(
-    paradas.map((p) => [p.id, document.querySelector(`.nav-principal a[href$="#${p.id}"]`)])
-  );
+  const enlacesMenu = [...document.querySelectorAll('.nav-principal ul a[href*="#"]')];
+  const secciones = enlacesMenu
+    .map((a) => document.getElementById(a.hash.slice(1)))
+    .filter(Boolean);
+  if (!secciones.length || !("IntersectionObserver" in window)) return;
+  const enlaces = new Map(secciones.map((s) => [s.id, enlacesMenu.find((a) => a.hash === `#${s.id}`)]));
 
   function marcar(id) {
-    paradas.forEach((p) => p.classList.toggle("activa", p.id === id));
     enlaces.forEach((enlace, clave) => {
       if (!enlace) return;
       if (clave === id) enlace.setAttribute("aria-current", "location");
@@ -16,7 +16,7 @@
     });
   }
 
-  // La parada activa es la que cruza una franja horizontal en el tercio superior de la pantalla.
+  // La sección activa es la que cruza una franja horizontal en el tercio superior de la pantalla.
   const observador = new IntersectionObserver(
     (entradas) => {
       const visibles = entradas.filter((e) => e.isIntersecting);
@@ -24,7 +24,16 @@
     },
     { rootMargin: "-30% 0px -60% 0px" }
   );
-  paradas.forEach((p) => observador.observe(p));
+  secciones.forEach((s) => observador.observe(s));
+
+  // El pie (#contacto) nunca llega a la franja: al llegar al final de la página se marca el último enlace.
+  const ultima = secciones[secciones.length - 1].id;
+  window.addEventListener("scroll", () => {
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) marcar(ultima);
+  }, { passive: true });
+
+  // Al tocar un enlace del menú, se marca enseguida (sin esperar al scroll).
+  enlacesMenu.forEach((a) => a.addEventListener("click", () => marcar(a.hash.slice(1))));
 })();
 
 // Menús desplegables de la web pública y del panel (solo en pantallas chicas).

@@ -1,4 +1,16 @@
-# Sistema visual — «Señalética de clínica»
+# Sistema visual
+
+## Web pública (rediseño) — «Clínica de barrio luminosa»
+
+El usuario pidió un rediseño de la página pública a partir de una maqueta y una guía (`REDISENO_UI_UX_SONRISA_DENTAL_CLAUDE.md`): que se vea como una clínica contemporánea, cálida y profesional, y no como un panel o un texto académico.
+
+- **Qué cambió:** se quitó la línea vertical que cruzaba la página. Ahora hay un hero con foto del consultorio, una barra de 4 accesos rápidos, servicios en tarjetas (3, 2 y 1 columnas), profesionales en tarjetas con «Ver disponibilidad», «Cómo reservar» en 4 pasos, «Nuestra clínica» con foto y un pie con contacto y horarios.
+- **Qué se mantuvo:** los datos salen de la base (servicios, profesionales, horarios, próximo horario libre real), los botones llevan al flujo real de reserva, y no hay textos ni certificaciones inventadas.
+- **Tipografía:** Inter en todo el sitio, guardada en el proyecto.
+- **Fotos:** dos fotos libres de Unsplash, acreditadas en `app/static/images/CREDITOS.md`. Los profesionales llevan iniciales, no caras.
+- **Paneles:** conservan por ahora el sistema «Señalética de clínica» descrito abajo, con la tipografía nueva. Se rediseñan después, si el usuario lo aprueba.
+
+## Paneles — «Señalética de clínica»
 
 Resumen para la presentación. El detalle completo (tokens, componentes, reglas) está en [DESIGN.md](../DESIGN.md).
 
@@ -31,7 +43,7 @@ Se usó la skill **Impeccable** de Claude Code:
 
 ## Accesibilidad
 
-- Tipografía **Atkinson Hyperlegible Next**, diseñada para personas con baja visión. Está guardada en el proyecto, así que funciona sin internet.
+- Tipografía **Inter** (antes Atkinson Hyperlegible Next; se cambió en el rediseño a pedido del usuario). Está guardada en el proyecto, así que funciona sin internet.
 - Texto base de 18 px y botones de al menos 56 px de alto.
 - Contraste AA. Los bordes de los campos tienen al menos 3:1.
 - Foco visible en todos los controles.
