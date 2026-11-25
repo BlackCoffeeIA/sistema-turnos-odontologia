@@ -1,15 +1,14 @@
 """Un blueprint por rol. Todas sus rutas exigen ese rol (validado en el servidor).
 
-Por ahora cada panel tiene solo su dashboard; las secciones de gestión
-se agregan en las Fases 3 y 5.
+Cada panel arma su resumen con estadisticas_service; la gestión de servicios y
+horarios está en admin_agenda.py y la de cuentas en usuarios.py.
 """
 from flask import Blueprint, render_template
 from flask_login import current_user
 
-from app.models import ESTADOS_ACTIVOS, Turno
-from app.services import turnos_service
+from app.models import Turno
+from app.services import agenda_service, estadisticas_service, turnos_service
 from app.utils.decoradores import proteger_blueprint
-from app.utils.fechas import hoy
 
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 recepcion_bp = Blueprint("recepcion", __name__, url_prefix="/recepcion")
@@ -24,28 +23,41 @@ proteger_blueprint(cliente_bp, "cliente")
 
 @admin_bp.route("/")
 def dashboard():
-    return render_template("admin/dashboard.html")
+    return render_template(
+        "admin/dashboard.html",
+        resumen=estadisticas_service.resumen_admin(),
+        agenda=estadisticas_service.agenda_del_dia(current_user),
+    )
 
 
 @recepcion_bp.route("/", endpoint="dashboard")
 def dashboard_recepcion():
-    return render_template("recepcion/dashboard.html")
+    cantidad, pendientes = estadisticas_service.pendientes_de_confirmar(current_user)
+    return render_template(
+        "recepcion/dashboard.html",
+        agenda=estadisticas_service.agenda_del_dia(current_user),
+        pendientes=pendientes, total_pendientes=cantidad,
+    )
 
 
 @profesional_bp.route("/", endpoint="dashboard")
 def dashboard_profesional():
-    return render_template("profesional/dashboard.html")
+    agenda = estadisticas_service.agenda_del_dia(current_user)
+    proximos = estadisticas_service.proximos(current_user, limite=1)
+    cantidad, pendientes = estadisticas_service.pendientes_de_confirmar(current_user)
+    profesional = agenda_service.obtener_profesional(current_user.dni)
+    return render_template(
+        "profesional/dashboard.html",
+        agenda=agenda, proximo=proximos[0] if proximos else None,
+        pendientes=pendientes, total_pendientes=cantidad,
+        dias=agenda_service.resumen_dias(profesional), rango=agenda_service.rango_horario(profesional),
+    )
 
 
 @cliente_bp.route("/", endpoint="dashboard")
 def dashboard_cliente():
-    # Dashboard representativo de la Fase 4: próximos turnos reales del paciente.
-    visibles = turnos_service.turnos_visibles(current_user)
-    proximos = (
-        visibles.filter(Turno.fecha >= hoy(), Turno.estado.in_(ESTADOS_ACTIVOS)).limit(6).all()
-    )
-    proximos = [t for t in proximos if not turnos_service.ya_empezo(t)]
-    atendidos = visibles.filter(Turno.estado == "atendido").count()
+    proximos = estadisticas_service.proximos(current_user)
+    atendidos = turnos_service.turnos_visibles(current_user).filter(Turno.estado == "atendido").count()
     return render_template(
         "cliente/dashboard.html",
         proximo=proximos[0] if proximos else None,

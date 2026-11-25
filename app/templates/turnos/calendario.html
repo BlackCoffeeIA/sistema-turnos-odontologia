@@ -1,0 +1,80 @@
+{% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% block titulo_panel %}Calendario{% endblock %}
+{% block contenido_panel %}
+{% set primero = cal.primero %}
+{% set titulo_mes = (primero|nombre_mes)|capitalize ~ ' ' ~ primero.year %}
+{% set extra = {'profesional': profesional} if profesional else {} %}
+<div class="panel-titulo">
+  <div>
+    <h1>Calendario</h1>
+    <p>{% if current_user.rol == 'cliente' %}Tus turnos del mes.{% elif current_user.rol == 'profesional' %}Tu agenda del mes.{% else %}Agenda de la clínica.{% endif %}
+      Tocá un día para ver sus turnos.</p>
+  </div>
+</div>
+
+<div class="calendario-barra">
+  <nav class="calendario-nav" aria-label="Cambiar de mes">
+    <a class="boton boton-secundario" href="{{ url_for('turnos.calendario', mes=cal.anterior.strftime('%Y-%m'), **extra) }}">{{ icono('atras') }}<span class="visualmente-oculto">Mes anterior: </span>{{ (cal.anterior|nombre_mes)|capitalize }}</a>
+    <h2 aria-live="polite">{{ titulo_mes }}</h2>
+    <a class="boton boton-secundario" href="{{ url_for('turnos.calendario', mes=cal.siguiente.strftime('%Y-%m'), **extra) }}"><span class="visualmente-oculto">Mes siguiente: </span>{{ (cal.siguiente|nombre_mes)|capitalize }}{{ icono('flecha') }}</a>
+  </nav>
+  {% if es_personal %}
+  <form method="get" class="filtros">
+    <input type="hidden" name="mes" value="{{ primero.strftime('%Y-%m') }}">
+    <label>Profesional
+      <select name="profesional" onchange="this.form.requestSubmit()">
+        <option value="">Todos</option>
+        {% for p in profesionales %}<option value="{{ p.dni }}" {{ 'selected' if profesional == p.dni }}>{{ p.usuario.nombre_completo }}</option>{% endfor %}
+      </select>
+    </label>
+    <noscript><button type="submit">Aplicar</button></noscript>
+  </form>
+  {% endif %}
+</div>
+
+<p class="dato-chico">{{ cal.total }} turno{{ 's' if cal.total != 1 }} en {{ primero|nombre_mes }} (sin contar los cancelados).
+  {% if primero.month != hoy().month or primero.year != hoy().year %}<a href="{{ url_for('turnos.calendario', **extra) }}">Volver al mes actual</a>{% endif %}</p>
+
+<div class="calendario-contenedor">
+<table class="calendario">
+  <caption class="visualmente-oculto">Turnos de {{ titulo_mes }}</caption>
+  <thead>
+    <tr>
+      {% for corto, largo in [('Lun','Lunes'),('Mar','Martes'),('Mié','Miércoles'),('Jue','Jueves'),('Vie','Viernes'),('Sáb','Sábado'),('Dom','Domingo')] %}
+        <th scope="col"><abbr title="{{ largo }}">{{ corto }}</abbr></th>
+      {% endfor %}
+    </tr>
+  </thead>
+  <tbody>
+    {% for semana in cal.semanas %}
+    <tr>
+      {% for dia in semana %}
+        {% set turnos = cal.por_dia.get(dia, []) %}
+        {% set es_hoy = dia == hoy() %}
+        <td class="{{ 'fuera' if dia.month != primero.month }}{{ ' hoy' if es_hoy }}{{ ' con-turnos' if turnos }}">
+          <a class="dia" href="{{ url_for('turnos.lista', dia=dia.isoformat(), **extra) }}"
+             {% if es_hoy %}aria-current="date"{% endif %}>
+            <span class="numero">{{ dia.day }}</span>
+            {% if es_hoy %}<span class="estas-aca">Hoy</span>{% endif %}
+            <span class="visualmente-oculto">{{ dia|fecha_larga }}: {{ turnos|length }} turno{{ 's' if turnos|length != 1 }}</span>
+          </a>
+          {% if turnos %}
+            <span class="cantidad" aria-hidden="true">{{ turnos|length }}</span>
+            <ul class="dia-turnos" aria-hidden="true">
+              {% for t in turnos[:3] %}
+                <li class="{{ 'pendiente' if t.estado == 'pendiente' }}"><b>{{ t.hora_inicio|hora }}</b>
+                  {% if current_user.rol == 'cliente' %}{{ t.servicio.nombre }}{% else %}{{ t.cliente.apellido }}{% endif %}</li>
+              {% endfor %}
+              {% if turnos|length > 3 %}<li class="mas">y {{ turnos|length - 3 }} más</li>{% endif %}
+            </ul>
+          {% endif %}
+        </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="dato-chico leyenda"><span class="muestra-pendiente" aria-hidden="true"></span> Los turnos con borde punteado están pendientes de confirmación.</p>
+{% endblock %}

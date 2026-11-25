@@ -1,20 +1,31 @@
 {% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/turnos.html" import estado as badge %}
 {% block titulo_panel %}Reprogramar turno{% endblock %}
 {% block contenido_panel %}
-<h1>Reprogramar turno</h1>
-<p>
-  <strong>{{ turno.servicio.nombre }}</strong> con {{ turno.profesional.usuario.nombre_completo }}<br>
-  Actual: {{ turno.fecha.strftime('%d/%m/%Y') }} a las {{ turno.hora_inicio.strftime('%H:%M') }}
-  {% if current_user.rol != 'cliente' %}· Paciente: {{ turno.cliente.nombre_completo }}{% endif %}
-</p>
+<p class="volver"><a href="{{ url_for('turnos.lista') }}">{{ icono('atras', 'icono-chico') }}{{ 'Mis turnos' if current_user.rol in ('cliente', 'profesional') else 'Turnos' }}</a></p>
+<div class="panel-titulo">
+  <div>
+    <h1>Reprogramar turno</h1>
+    <p>Mismo servicio y profesional; elegí otro día y horario libre. Después vuelve a quedar pendiente de confirmación.</p>
+  </div>
+</div>
 
-<form method="post" novalidate class="formulario" id="form-turno"
+<section class="placa-clara turno-actual" aria-labelledby="titulo-actual">
+  <h2 id="titulo-actual">Turno actual</h2>
+  <p class="numeros"><strong>{{ turno.fecha|fecha_larga }}, {{ turno.hora_inicio|hora }} a {{ turno.hora_fin|hora }}</strong></p>
+  <p>{{ turno.servicio.nombre }} con {{ turno.profesional.usuario.nombre_completo }}
+    {% if current_user.rol != 'cliente' %}· Paciente: {{ turno.cliente.nombre_completo }}{% endif %}</p>
+  <div>{{ badge(turno.estado) }}</div>
+</section>
+
+<form method="post" novalidate class="formulario placa-clara" id="form-turno"
       data-api="{{ url_for('api.disponibilidad') }}" data-excluir="{{ turno.id }}">
   {{ form.hidden_tag() }}
   <div class="campo{% if form.fecha.errors %} campo-error{% endif %}">
     {{ form.fecha.label }}
     {{ form.fecha(min=fecha_minima.isoformat()) }}
-    {% for e in form.fecha.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% for e in form.fecha.errors %}<p class="error">{{ icono('aviso', 'icono-chico') }}{{ e }}</p>{% endfor %}
   </div>
   <div class="campo{% if form.hora.errors %} campo-error{% endif %}">
     <label for="hora">Nuevo horario</label>
@@ -22,10 +33,12 @@
       <option value="">Elegí una fecha</option>
     </select>
     <p class="ayuda" id="hora-estado" aria-live="polite"></p>
-    {% for e in form.hora.errors %}<p class="error">{{ e }}</p>{% endfor %}
+    {% for e in form.hora.errors %}<p class="error">{{ icono('aviso', 'icono-chico') }}{{ e }}</p>{% endfor %}
   </div>
-  <button type="submit">Guardar cambio</button>
-  <a href="{{ url_for('turnos.lista') }}">Volver</a>
+  <div class="formulario-pie">
+    <button type="submit" class="boton-grande">Guardar el cambio {{ icono('flecha') }}</button>
+    <a href="{{ url_for('turnos.lista') }}">Volver sin cambiar</a>
+  </div>
 </form>
 <script src="{{ url_for('static', filename='js/disponibilidad.js') }}" defer></script>
 {% endblock %}

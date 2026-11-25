@@ -12,7 +12,7 @@
 </div>
 
 <form method="post" novalidate class="formulario placa-clara" id="form-turno"
-      data-api="{{ url_for('api.disponibilidad') }}">
+      data-api="{{ url_for('api.disponibilidad') }}" data-api-paciente="{{ url_for('api.paciente') }}">
   {# Recorrido de la reserva: el paso actual se extiende sobre la línea (lo actualiza reserva.js). #}
   {% set pasos = ([('cliente_dni', 'Paciente', 'Ingresá el DNI del paciente')] if pide_paciente else []) + [
     ('profesional_dni', 'Profesional', 'Elegí el profesional'),
@@ -30,7 +30,8 @@
   </ol>
   {{ form.hidden_tag() }}
   {% if pide_paciente %}
-    {{ campo(form.cliente_dni, inputmode="numeric", ayuda="DNI del paciente, sin puntos.") }}
+    {{ campo(form.cliente_dni, inputmode="numeric", autocomplete="off", ayuda="DNI exacto del paciente. Te mostramos su nombre para confirmar.") }}
+    <p class="paciente-encontrado" id="paciente-nombre" aria-live="polite" hidden></p>
   {% endif %}
   {{ campo(form.profesional_dni) }}
   {{ campo(form.servicio_id) }}
@@ -55,4 +56,5 @@
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/disponibilidad.js') }}" defer></script>
 <script src="{{ url_for('static', filename='js/reserva.js') }}" defer></script>
+{% if pide_paciente %}<script src="{{ url_for('static', filename='js/paciente.js') }}" defer></script>{% endif %}
 {% endblock %}

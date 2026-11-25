@@ -9,12 +9,18 @@
 {% set secciones = [
   ('Inicio', 'inicio', url_dashboard(current_user), ['admin.dashboard', 'recepcion.dashboard', 'profesional.dashboard', 'cliente.dashboard']),
   ('Mis turnos' if rol in ('cliente', 'profesional') else 'Turnos', 'lista', url_for('turnos.lista'), ['turnos.lista', 'turnos.reprogramar']),
+  ('Calendario', 'calendario', url_for('turnos.calendario'), ['turnos.calendario']),
   ('Reservar turno' if rol == 'cliente' else 'Nuevo turno', 'mas', url_for('turnos.nuevo'), ['turnos.nuevo']),
 ] %}
 {% if rol == 'admin' %}
   {% set secciones = secciones + [
+    ('Usuarios', 'grupo', url_for('usuarios.lista'), ['usuarios.lista', 'usuarios.nuevo', 'usuarios.detalle']),
     ('Servicios', 'servicios', url_for('admin.servicios'), ['admin.servicios', 'admin.editar_servicio']),
     ('Horarios', 'reloj', url_for('admin.horarios'), ['admin.horarios', 'admin.horarios_profesional']),
+  ] %}
+{% elif rol == 'recepcion' %}
+  {% set secciones = secciones + [
+    ('Pacientes', 'grupo', url_for('usuarios.lista'), ['usuarios.lista', 'usuarios.nuevo', 'usuarios.detalle']),
   ] %}
 {% endif %}
 <div class="panel">
@@ -38,6 +44,7 @@
         </ul>
       </nav>
       <ul class="directorio directorio-final">
+        <li><a href="{{ url_for('auth.perfil') }}" {% if request.endpoint == 'auth.perfil' %}aria-current="page"{% endif %}>{{ icono('tarjeta') }}<span>Mis datos</span></a></li>
         <li><a href="{{ url_for('auth.cambiar_password') }}" {% if request.endpoint == 'auth.cambiar_password' %}aria-current="page"{% endif %}>{{ icono('llave') }}<span>Cambiar contraseña</span></a></li>
         <li><a href="{{ url_for('publico.index') }}">{{ icono('web') }}<span>Ver la web</span></a></li>
         <li>

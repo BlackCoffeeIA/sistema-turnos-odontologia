@@ -1,0 +1,62 @@
+{% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% set solo_pacientes = current_user.rol == 'recepcion' %}
+{% block titulo_panel %}{{ 'Pacientes' if solo_pacientes else 'Usuarios' }}{% endblock %}
+{% block contenido_panel %}
+<div class="panel-titulo">
+  <div>
+    <h1>{{ 'Pacientes' if solo_pacientes else 'Usuarios' }}</h1>
+    <p>{{ usuarios|length }} resultado{{ 's' if usuarios|length != 1 }}{{ ' (se muestran los primeros 100)' if usuarios|length == 100 }}.</p>
+  </div>
+  <a class="boton" href="{{ url_for('usuarios.nuevo') }}">{{ icono('mas') }}{{ 'Registrar paciente' if solo_pacientes else 'Nuevo usuario' }}</a>
+</div>
+
+<form method="get" class="filtros placa-clara" role="search" aria-label="Buscar {{ 'pacientes' if solo_pacientes else 'usuarios' }}">
+  <label class="filtro-ancho">Buscar
+    <input type="search" name="q" value="{{ q }}" placeholder="Nombre, apellido, email o DNI" autocomplete="off">
+  </label>
+  {% if not solo_pacientes %}
+  <label>Rol
+    <select name="rol">
+      <option value="">Todos</option>
+      {% for valor, texto in roles %}<option value="{{ valor }}" {{ 'selected' if rol == valor }}>{{ texto }}</option>{% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label>Estado
+    <select name="estado">
+      {% for valor, texto in [('', 'Todos'), ('activos', 'Activos'), ('inactivos', 'Inactivos')] %}
+        <option value="{{ valor }}" {{ 'selected' if estado == valor }}>{{ texto }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">{{ icono('buscar') }}Buscar</button>
+</form>
+
+{% if usuarios %}
+<ul class="lista-personas">
+  {% for u in usuarios %}
+  <li class="{{ 'inactiva' if not u.activo }}">
+    <span class="iniciales" aria-hidden="true">{{ u.nombre[0] }}{{ u.apellido[0] }}</span>
+    <p class="quien">
+      <a href="{{ url_for('usuarios.detalle', dni=u.dni) }}"><strong>{{ u.apellido }}, {{ u.nombre }}</strong></a>
+      <span class="numeros">DNI {{ u.dni }} · {{ u.email }}{% if u.telefono %} · {{ u.telefono }}{% endif %}</span>
+    </p>
+    <p class="rotulos">
+      {% if not solo_pacientes %}<span class="ficha">{{ u.nombre_rol }}</span>{% endif %}
+      {% if not u.activo %}<span class="estado estado-cancelado">{{ icono('cerrar') }}Inactiva</span>{% endif %}
+      {% if u.debe_cambiar_password %}<span class="estado estado-pendiente">{{ icono('llave') }}Clave temporal</span>{% endif %}
+    </p>
+    <a class="boton boton-secundario" href="{{ url_for('usuarios.detalle', dni=u.dni) }}">Ver ficha<span class="visualmente-oculto"> de {{ u.nombre_completo }}</span></a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<section class="placa-clara sin-turnos">
+  <span class="pictograma pictograma-menta">{{ icono('buscar') }}</span>
+  <h2>No encontramos {{ 'pacientes' if solo_pacientes else 'usuarios' }}</h2>
+  <p>Revisá cómo se escribe el nombre, o buscá por DNI. Si es la primera vez que viene, registralo.</p>
+  <a class="boton" href="{{ url_for('usuarios.nuevo') }}">{{ icono('mas') }}{{ 'Registrar paciente' if solo_pacientes else 'Nuevo usuario' }}</a>
+</section>
+{% endif %}
+{% endblock %}

@@ -66,6 +66,7 @@
       <li><a href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Reservar otro turno{{ icono('flecha', 'icono-chico') }}</a></li>
       <li><a href="{{ url_for('turnos.lista', periodo='todos') }}">{{ icono('lista') }}Todos mis turnos{{ icono('flecha', 'icono-chico') }}</a></li>
       <li><a href="{{ url_for('turnos.lista', periodo='pasados') }}">{{ icono('reloj') }}Historial ({{ atendidos }} atendido{{ 's' if atendidos != 1 }}){{ icono('flecha', 'icono-chico') }}</a></li>
+      <li><a href="{{ url_for('auth.perfil') }}">{{ icono('tarjeta') }}Mis datos de contacto{{ icono('flecha', 'icono-chico') }}</a></li>
     </ul>
   </aside>
 </div>

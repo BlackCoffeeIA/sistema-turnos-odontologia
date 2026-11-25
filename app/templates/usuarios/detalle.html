@@ -1,0 +1,119 @@
+{% extends "base_panel.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/turnos.html" import estado as badge %}
+{% set es_admin = current_user.rol == 'admin' %}
+{% set es_profesional = usuario.profesional is not none %}
+{% block titulo_panel %}{{ usuario.nombre_completo }}{% endblock %}
+{% block contenido_panel %}
+<p class="volver"><a href="{{ url_for('usuarios.lista') }}">{{ icono('atras', 'icono-chico') }}{{ 'Pacientes' if current_user.rol == 'recepcion' else 'Usuarios' }}</a></p>
+
+<div class="ficha-persona">
+  <span class="iniciales" aria-hidden="true">{{ usuario.nombre[0] }}{{ usuario.apellido[0] }}</span>
+  <div>
+    <h1>{{ usuario.nombre_completo }}</h1>
+    <p class="rotulos">
+      <span class="ficha">{{ usuario.nombre_rol }}</span>
+      {% if usuario.activo %}<span class="estado estado-confirmado">{{ icono('check') }}Activa</span>
+      {% else %}<span class="estado estado-cancelado">{{ icono('cerrar') }}Inactiva</span>{% endif %}
+      {% if usuario.debe_cambiar_password %}<span class="estado estado-pendiente">{{ icono('llave') }}Clave temporal sin cambiar</span>{% endif %}
+      <span class="dato-chico numeros">DNI {{ usuario.dni }} · alta {{ usuario.fecha_creacion.strftime('%d/%m/%Y') }}</span>
+    </p>
+  </div>
+  {% if usuario.rol == 'cliente' and usuario.activo %}
+    <a class="boton" href="{{ url_for('turnos.nuevo', paciente=usuario.dni) }}">{{ icono('mas') }}Darle un turno</a>
+  {% endif %}
+</div>
+
+{% if not usuario.activo and total_futuros %}
+  <p class="mensaje mensaje-aviso">{{ icono('aviso') }}<span>La cuenta está desactivada pero tiene {{ total_futuros }} turno{{ 's' if total_futuros != 1 }} futuro{{ 's' if total_futuros != 1 }} sin cancelar. Reprogramalos o cancelalos.</span></p>
+{% endif %}
+
+<div class="columnas-panel">
+  <section aria-labelledby="titulo-datos">
+    <h2 id="titulo-datos" class="titulo-bloque">Datos</h2>
+    <form method="post" novalidate class="formulario formulario-ancho placa-clara">
+      {{ form.hidden_tag() }}
+      <div class="registro-grilla">
+        {{ campo(form.nombre, autocomplete='off') }}
+        {{ campo(form.apellido, autocomplete='off') }}
+        {{ campo(form.email, autocomplete='off') }}
+        {{ campo(form.telefono, autocomplete='off', inputmode='tel') }}
+        {% if es_profesional and es_admin %}
+          {{ campo(form.especialidad, autocomplete='off') }}
+          <div class="campo"><span>Matrícula</span><p class="dato-fijo numeros">{{ usuario.profesional.matricula_ficticia }}</p></div>
+          {{ campo(form.descripcion, clase='ancho-completo') }}
+        {% endif %}
+      </div>
+      <div class="formulario-pie"><button type="submit">Guardar cambios</button></div>
+    </form>
+  </section>
+
+  <aside class="bloque-lateral-pila">
+    {% if usuario.rol in ('cliente', 'profesional') %}
+    <section class="placa-clara bloque-lateral" aria-labelledby="titulo-turnos">
+      <h2 id="titulo-turnos">{{ 'Su agenda' if es_profesional else 'Sus turnos' }}</h2>
+      {% if proximos %}
+        <ul class="turnos-mini">
+          {% for t in proximos %}
+            <li>
+              <span class="numeros"><b>{{ t.fecha|fecha_corta }}</b> {{ t.hora_inicio|hora }}</span>
+              <span>{{ t.cliente.nombre_completo if es_profesional else t.servicio.nombre }}</span>
+              {{ badge(t.estado) }}
+            </li>
+          {% endfor %}
+        </ul>
+        {% if total_futuros > proximos|length %}<p class="dato-chico">y {{ total_futuros - proximos|length }} más.</p>{% endif %}
+      {% else %}
+        <p class="dato-chico">No tiene turnos próximos.</p>
+      {% endif %}
+      {% if recientes %}
+        <h3>Anteriores</h3>
+        <ul class="turnos-mini">
+          {% for t in recientes %}
+            <li>
+              <span class="numeros"><b>{{ t.fecha.strftime('%d/%m/%y') }}</b> {{ t.hora_inicio|hora }}</span>
+              <span>{{ t.cliente.nombre_completo if es_profesional else t.servicio.nombre }}</span>
+              {{ badge(t.estado) }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+      {% if usuario.rol == 'cliente' %}
+        <a href="{{ url_for('turnos.lista', periodo='todos', paciente=usuario.dni) }}">Ver todos sus turnos</a>
+      {% else %}
+        <a href="{{ url_for('turnos.lista', profesional=usuario.dni) }}">Ver su agenda completa</a>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if es_admin and usuario.dni != current_user.dni %}
+    <section class="placa-clara bloque-lateral" aria-labelledby="titulo-cuenta">
+      <h2 id="titulo-cuenta">Cuenta</h2>
+      <form method="post" action="{{ url_for('usuarios.restablecer', dni=usuario.dni) }}"
+            data-confirmar="¿Generar una contraseña temporal nueva para {{ usuario.nombre_completo }}? La actual deja de funcionar.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="boton-secundario">{{ icono('llave') }}Restablecer contraseña</button>
+      </form>
+      {% if usuario.activo %}
+        {% set aviso = (' Tiene ' ~ total_futuros ~ ' turno' ~ ('s' if total_futuros != 1 else '') ~ ' futuro' ~ ('s' if total_futuros != 1 else '') ~ ' que NO se cancelan solos.') if total_futuros else '' %}
+        {% if total_futuros and es_profesional %}
+          <p class="mensaje mensaje-aviso">{{ icono('aviso') }}<span>Tiene {{ total_futuros }} turno{{ 's' if total_futuros != 1 }} futuro{{ 's' if total_futuros != 1 }}. Si lo desactivás, no se cancelan solos: vas a tener que reprogramarlos o cancelarlos.</span></p>
+        {% endif %}
+        <form method="post" action="{{ url_for('usuarios.estado', dni=usuario.dni, activo=False) }}"
+              data-confirmar="¿Desactivar la cuenta de {{ usuario.nombre_completo }}? No va a poder iniciar sesión.{{ aviso }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="boton-peligro">{{ icono('cerrar') }}Desactivar cuenta</button>
+        </form>
+      {% else %}
+        <form method="post" action="{{ url_for('usuarios.estado', dni=usuario.dni, activo=True) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="boton-secundario">{{ icono('check') }}Activar cuenta</button>
+        </form>
+      {% endif %}
+    </section>
+    {% endif %}
+  </aside>
+</div>
+<script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
+{% endblock %}

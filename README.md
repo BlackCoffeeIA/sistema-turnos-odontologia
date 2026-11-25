@@ -5,7 +5,7 @@ Sistema web de gestión para una clínica odontológica ficticia. Trabajo práct
 - **Web pública:** servicios, profesionales, contacto, registro e inicio de sesión.
 - **Sistema privado:** gestión de turnos, usuarios y servicios para cuatro roles: administrador, recepción, profesional y cliente.
 
-> Estado: **Fase 4 (diseño) completa.** Funcionan el login por DNI, los permisos por rol, la gestión de servicios y horarios, y las reservas con disponibilidad real. La web pública, el login, el registro, el panel del paciente y la reserva ya tienen el diseño definitivo («Señalética de clínica»). Los paneles completos de administración, recepción y profesionales llegan en la Fase 5.
+> Estado: **Fase 5 (pantallas por rol) completa.** Están todos los paneles con datos reales: estadísticas del admin, agenda y buscador de recepción, agenda del profesional, calendario mensual, gestión de usuarios con contraseña temporal y «Mis datos». Falta la Fase 6: pruebas finales, revisión de accesibilidad y guion de demostración.
 
 ## Stack
 
@@ -64,7 +64,7 @@ Get-Content docs\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root sonrisa_denta
 | `flask --app run init-db --reset` | Borra **todas** las tablas y las vuelve a crear (pide confirmación). |
 | `flask --app run seed` | Carga los datos de ejemplo. Solo funciona con la base vacía. |
 | `flask --app run crear-admin` | Crea un administrador nuevo (pregunta los datos). |
-| `python -m pytest` | Ejecuta las pruebas automáticas (usan SQLite en memoria, no tocan MySQL). |
+| `python -m pytest` | Ejecuta las 96 pruebas automáticas (usan SQLite en memoria, no tocan MySQL). |
 
 ### Prueba de reservas simultáneas contra MySQL
 
@@ -90,6 +90,17 @@ Todos los datos son ficticios. Contraseña de todas las cuentas: **`Sonrisa2026`
 | Paciente | 40000001 | Martín Gómez |
 | Paciente | 40000002 | Sofía Rinaldi |
 | Paciente | 40000003 | Tomás Acosta |
+
+## Qué puede hacer cada rol
+
+| Rol | Pantallas |
+|---|---|
+| **Administración** | Tablero con cifras de la clínica y estadísticas del mes, agenda del día, usuarios (alta de cualquier rol, edición, desactivación, restablecer contraseña), servicios, horarios, calendario y turnos de todos. |
+| **Atención al cliente** | Buscador de pacientes por nombre o DNI, agenda del día de toda la clínica, turnos por confirmar, registro de pacientes con contraseña temporal, edición de sus datos de contacto, calendario. |
+| **Profesional** | Próximo paciente, agenda del día con «Confirmar» y «Marcar atendido», su calendario, su perfil y horarios. Al dar un turno ve el nombre del paciente con solo escribir su DNI exacto. |
+| **Paciente** | Próximo turno, reservar, reprogramar o cancelar, historial, calendario propio y sus datos de contacto. |
+
+Ver la matriz completa en [docs/permisos.md](docs/permisos.md).
 
 ## Sistema de turnos
 

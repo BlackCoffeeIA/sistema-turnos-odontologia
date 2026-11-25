@@ -1,0 +1,49 @@
+{% extends "base_panel.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% from "componentes/iconos.html" import icono %}
+{% set titulo = 'Registrar paciente' if solo_pacientes else 'Nuevo usuario' %}
+{% block titulo_panel %}{{ titulo }}{% endblock %}
+{% block contenido_panel %}
+<div class="panel-titulo">
+  <div>
+    <h1>{{ titulo }}</h1>
+    <p>Le generamos una contraseña temporal. La vas a ver una sola vez, para dársela; al entrar, tendrá que elegir una propia.</p>
+  </div>
+</div>
+
+<form method="post" novalidate class="formulario formulario-ancho placa-clara" id="form-cuenta">
+  {{ form.hidden_tag() }}
+  <div class="registro-grilla">
+    {% if solo_pacientes %}
+      <input type="hidden" name="rol" value="cliente">
+    {% else %}
+      {{ campo(form.rol, clase='ancho-completo', ayuda='El rol se elige al crear la cuenta y no se cambia después.') }}
+    {% endif %}
+    {{ campo(form.dni, inputmode='numeric', ayuda='Sin puntos. Es el usuario para iniciar sesión.') }}
+    {{ campo(form.telefono, autocomplete='off', inputmode='tel') }}
+    {{ campo(form.nombre, autocomplete='off') }}
+    {{ campo(form.apellido, autocomplete='off') }}
+    {{ campo(form.email, autocomplete='off', clase='ancho-completo') }}
+  </div>
+
+  {% if not solo_pacientes %}
+  <fieldset class="grupo-profesional" data-solo-rol="profesional">
+    <legend>Datos del profesional</legend>
+    <p class="ayuda">Solo para cuentas con rol Profesional. Los horarios se cargan después, en «Horarios».</p>
+    <div class="registro-grilla">
+      {{ campo(form.especialidad, autocomplete='off') }}
+      {{ campo(form.matricula_ficticia, autocomplete='off', ayuda='Ficticia, por ejemplo MN 40123.') }}
+      {{ campo(form.descripcion, clase='ancho-completo') }}
+    </div>
+  </fieldset>
+  {% endif %}
+
+  <div class="formulario-pie">
+    <button type="submit" class="boton-grande">Crear cuenta {{ icono('flecha') }}</button>
+    <a href="{{ url_for('usuarios.lista') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/cuenta.js') }}" defer></script>
+{% endblock %}

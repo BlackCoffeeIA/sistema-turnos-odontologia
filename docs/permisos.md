@@ -7,7 +7,7 @@
 | Ver web pública, servicios y profesionales | ✔ | ✔ | ✔ | ✔ |
 | Registrarse desde la web pública | – | – | – | ✔ (solo como cliente) |
 | Crear / editar / desactivar empleados (profesionales y recepción) | ✔ | ✗ | ✗ | ✗ |
-| Crear administradores y asignar roles | ✔ | ✗ | ✗ | ✗ |
+| Crear administradores y asignar roles (el rol se elige al crear la cuenta) | ✔ | ✗ | ✗ | ✗ |
 | Crear clientes | ✔ | ✔ (contraseña temporal) | ✗ | ✗ |
 | Editar datos de contacto de clientes | ✔ | ✔ | ✗ | solo los propios |
 | Desactivar clientes | ✔ | ✗ | ✗ | ✗ |
@@ -25,6 +25,17 @@
 | Estadísticas básicas | ✔ | ✗ | ✗ | ✗ |
 | Cambiar su propia contraseña | ✔ | ✔ | ✔ | ✔ |
 | Cambiar contraseñas ajenas | ✔ | ✗ | ✗ | ✗ |
+
+## Dónde está cada permiso en el código (Fase 5)
+
+| Pantalla | Ruta | Control |
+|---|---|---|
+| Usuarios / Pacientes | `/usuarios/…` | Blueprint solo para admin y recepción; `usuarios_service.puede_gestionar` limita a recepción a pacientes (403). |
+| Activar, desactivar, restablecer contraseña | `POST /usuarios/<dni>/…` | Solo admin (`ErrorPermiso` → 403). Nadie se desactiva a sí mismo. |
+| Confirmar paciente por DNI | `GET /api/paciente?dni=` | Personal y profesionales; devuelve solo DNI y nombre. Pacientes: 403. |
+| Calendario y listado | `/turnos/calendario`, `/turnos/` | Usan `turnos_visibles(actor)`: cada rol ve solo su alcance. Filtros por profesional y paciente solo para el personal. |
+| Mis datos | `/mi-cuenta` | Cada usuario edita solo su email y teléfono. |
+| Estadísticas | `/admin/` | Blueprint de admin. |
 
 ## Cómo se aplica
 

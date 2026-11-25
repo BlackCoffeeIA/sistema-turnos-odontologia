@@ -1,0 +1,28 @@
+{% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% block titulo_panel %}Contraseña temporal{% endblock %}
+{% block contenido_panel %}
+<div class="panel-titulo">
+  <div>
+    <h1>{{ 'Cuenta creada' if creada else 'Contraseña restablecida' }}</h1>
+    <p>{{ usuario.nombre_completo }} · {{ usuario.nombre_rol }}</p>
+  </div>
+</div>
+
+{# Se muestra una sola vez: no queda guardada en ningún lado en texto plano. #}
+<section class="placa clave-temporal" aria-labelledby="titulo-clave">
+  <h2 id="titulo-clave">Datos para el primer ingreso</h2>
+  <dl>
+    <div><dt>DNI</dt><dd class="numeros">{{ usuario.dni }}</dd></div>
+    <div><dt>Contraseña temporal</dt><dd class="clave numeros">{{ temporal }}</dd></div>
+  </dl>
+  <p class="clave-pie">{{ icono('aviso') }}<span>Anotala o dictala ahora: no se vuelve a mostrar. Al entrar, el sistema le pide elegir una contraseña propia.</span></p>
+</section>
+
+<div class="formulario-pie">
+  <a class="boton" href="{{ url_for('usuarios.detalle', dni=usuario.dni) }}">Ir a la ficha {{ icono('flecha') }}</a>
+  {% if usuario.rol == 'cliente' %}
+    <a class="boton boton-secundario" href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Darle un turno</a>
+  {% endif %}
+</div>
+{% endblock %}

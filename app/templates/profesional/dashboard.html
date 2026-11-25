@@ -1,8 +1,65 @@
 {% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/turnos.html" import estado as badge, acciones, filas_turnos with context %}
 {% block titulo_panel %}Mi agenda{% endblock %}
 {% block contenido_panel %}
-<p class="rol">{{ current_user.nombre_rol }}</p>
-<h1>Hola, {{ current_user.nombre }}</h1>
-<p>Consultá y gestioná tus turnos desde el menú.</p>
-<p>El resumen de este panel se completa en la Fase 5.</p>
+<div class="panel-titulo">
+  <div>
+    <h1>Hola, {{ current_user.nombre }}</h1>
+    <p>{{ 'Este es tu próximo paciente.' if proximo else 'No tenés turnos próximos.' }}</p>
+  </div>
+  <a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Nuevo turno</a>
+</div>
+
+{% if proximo %}
+<section class="placa placa-turno" aria-labelledby="titulo-proximo">
+  <h2 class="visualmente-oculto" id="titulo-proximo">Próximo paciente</h2>
+  <div class="placa-turno-cuerpo">
+    <p class="placa-turno-fecha">
+      <span>{{ proximo.fecha|dia_semana }}</span>
+      <b>{{ proximo.fecha.day }}</b>
+      <span>{{ proximo.fecha|nombre_mes }}</span>
+    </p>
+    <div class="placa-turno-datos">
+      <p class="hora">{{ proximo.hora_inicio|hora }} <span aria-hidden="true">–</span><span class="visualmente-oculto"> a </span> {{ proximo.hora_fin|hora }}</p>
+      <p><strong>{{ proximo.cliente.nombre_completo }}</strong> · {{ proximo.servicio.nombre }}</p>
+      <p class="numeros">DNI {{ proximo.cliente_dni }}{% if proximo.cliente.telefono %} · Tel. {{ proximo.cliente.telefono }}{% endif %}</p>
+    </div>
+    <div>{{ badge(proximo.estado) }}</div>
+  </div>
+  <div class="placa-turno-acciones">
+    {{ acciones(proximo, url_for('profesional.dashboard')) }}
+  </div>
+</section>
+{% endif %}
+
+<div class="columnas-panel">
+  <section aria-labelledby="titulo-agenda">
+    <div class="bloque-cabeza">
+      <h2 id="titulo-agenda" class="titulo-bloque">Hoy · {{ agenda|length }} paciente{{ 's' if agenda|length != 1 }}</h2>
+      <a href="{{ url_for('turnos.calendario') }}">Ver mi calendario</a>
+    </div>
+    {% if agenda %}
+      {{ filas_turnos(agenda, url_for('profesional.dashboard'), ver_fecha=False, ver_paciente=True, ver_profesional=False) }}
+    {% else %}
+      <p class="placa-clara vacio">Hoy no tenés pacientes en la agenda.</p>
+    {% endif %}
+  </section>
+
+  <aside class="placa-clara bloque-lateral" aria-labelledby="titulo-consultorio">
+    <h2 id="titulo-consultorio">Tu consultorio</h2>
+    <dl class="datos">
+      <div><dt>Atendés</dt><dd>{{ dias }}{% if rango %}<span>{{ rango }}</span>{% endif %}</dd></div>
+      <div><dt>Por confirmar</dt><dd class="numeros">{{ total_pendientes }} en los próximos 7 días</dd></div>
+    </dl>
+    <ul class="accesos-lista">
+      {% if total_pendientes %}
+        <li><a href="{{ url_for('turnos.lista', estado='pendiente') }}">{{ icono('pendiente') }}Turnos por confirmar{{ icono('flecha', 'icono-chico') }}</a></li>
+      {% endif %}
+      <li><a href="{{ url_for('auth.perfil') }}">{{ icono('reloj') }}Mi perfil y horarios{{ icono('flecha', 'icono-chico') }}</a></li>
+      <li><a href="{{ url_for('turnos.lista', periodo='pasados') }}">{{ icono('lista') }}Turnos anteriores{{ icono('flecha', 'icono-chico') }}</a></li>
+    </ul>
+  </aside>
+</div>
+<script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
 {% endblock %}

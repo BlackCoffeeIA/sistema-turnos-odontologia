@@ -1,24 +1,30 @@
 {% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
 {% block titulo_panel %}Horarios{% endblock %}
 {% block contenido_panel %}
-<h1>Horarios de los profesionales</h1>
-<div class="tabla-contenedor">
-  <table>
-    <thead><tr><th scope="col">Profesional</th><th scope="col">Especialidad</th><th scope="col">Franjas semanales</th><th scope="col"></th></tr></thead>
-    <tbody>
-      {% for p in profesionales %}
-      <tr>
-        <td>{{ p.usuario.nombre_completo }}{% if not p.usuario.activo %} <small>(inactivo)</small>{% endif %}</td>
-        <td>{{ p.especialidad }}</td>
-        <td>
-          {% for h in p.horarios %}{{ h.nombre_dia[:3] }} {{ h.hora_inicio.strftime('%H:%M') }}–{{ h.hora_fin.strftime('%H:%M') }}{{ ', ' if not loop.last }}{% else %}Sin horarios{% endfor %}
-        </td>
-        <td><a class="boton boton-secundario" href="{{ url_for('admin.horarios_profesional', dni=p.dni) }}">Configurar</a></td>
-      </tr>
-      {% else %}
-      <tr><td colspan="4">No hay profesionales cargados.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="panel-titulo">
+  <div>
+    <h1>Horarios</h1>
+    <p>Las franjas semanales de cada profesional. Los turnos se ofrecen en bloques de 30 minutos dentro de ellas.</p>
+  </div>
+  <a class="boton boton-secundario" href="{{ url_for('usuarios.nuevo', rol='profesional') }}">{{ icono('mas') }}Nuevo profesional</a>
 </div>
+
+<ul class="lista-personas">
+  {% for p in profesionales %}
+  <li class="{{ 'inactiva' if not p.usuario.activo }}">
+    <span class="iniciales" aria-hidden="true">{{ p.usuario.nombre[0] }}{{ p.usuario.apellido[0] }}</span>
+    <div class="quien">
+      <strong>{{ p.usuario.nombre_completo }}</strong>
+      <span>{{ p.especialidad }}{{ ' · inactivo' if not p.usuario.activo }}</span>
+    </div>
+    <p class="franjas numeros">
+      {% for h in p.horarios %}<span class="ficha">{{ h.nombre_dia[:3] }} {{ h.hora_inicio|hora }}–{{ h.hora_fin|hora }}</span>{% else %}<span class="dato-chico">Sin horarios cargados</span>{% endfor %}
+    </p>
+    <a class="boton boton-secundario" href="{{ url_for('admin.horarios_profesional', dni=p.dni) }}">Configurar<span class="visualmente-oculto"> horarios de {{ p.usuario.nombre_completo }}</span></a>
+  </li>
+  {% else %}
+  <li>No hay profesionales cargados.</li>
+  {% endfor %}
+</ul>
 {% endblock %}

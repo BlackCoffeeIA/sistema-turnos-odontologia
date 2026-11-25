@@ -8,11 +8,14 @@ from flask import Blueprint, abort, flash, jsonify, redirect, render_template, r
 from flask_login import current_user, login_required
 
 from app.forms.turnos import NuevoTurnoForm, ReprogramarForm, opciones
-from app.models import ESTADOS, Turno
-from app.services import agenda_service, turnos_service
+from sqlalchemy import func, or_
+
+from app.models import ESTADOS, Turno, Usuario
+from app.services import agenda_service, calendario_service, turnos_service, usuarios_service
 from app.services.errores import ErrorNegocio, ErrorPermiso, NoEncontrado
 from app.utils.fechas import hoy
 from app.utils.navegacion import es_destino_seguro
+from app.utils.validadores import normalizar_dni
 
 bp = Blueprint("turnos", __name__, url_prefix="/turnos")
 api_bp = Blueprint("api", __name__, url_prefix="/api")
@@ -49,8 +52,19 @@ def _obtener_o_abortar(turno_id):
 @bp.route("/")
 def lista():
     consulta = turnos_service.turnos_visibles(current_user)
+    es_personal = current_user.rol in turnos_service.ROLES_PERSONAL
+
+    dia = None
+    try:
+        dia = date.fromisoformat(request.args.get("dia", ""))
+    except ValueError:
+        pass
+
     periodo = request.args.get("periodo", "proximos")
-    if periodo == "proximos":
+    if dia is not None:
+        periodo = "dia"
+        consulta = consulta.filter(Turno.fecha == dia)
+    elif periodo == "proximos":
         consulta = consulta.filter(Turno.fecha >= hoy())
     elif periodo == "pasados":
         consulta = consulta.filter(Turno.fecha < hoy()).order_by(None).order_by(
@@ -60,9 +74,41 @@ def lista():
     if estado in ESTADOS:
         consulta = consulta.filter(Turno.estado == estado)
 
+    # Filtros de la agenda general: solo para administración y recepción.
+    profesional = request.args.get("profesional", "") if es_personal else ""
+    if profesional:
+        consulta = consulta.filter(Turno.profesional_dni == profesional)
+    paciente = request.args.get("paciente", "").strip() if es_personal else ""
+    if paciente:
+        consulta = consulta.join(Usuario, Usuario.dni == Turno.cliente_dni)
+        dni = normalizar_dni(paciente)
+        if dni.isdigit():
+            consulta = consulta.filter(Turno.cliente_dni == dni)
+        else:
+            for palabra in paciente.lower().split():
+                consulta = consulta.filter(or_(
+                    func.lower(Usuario.nombre).like(f"%{palabra}%"),
+                    func.lower(Usuario.apellido).like(f"%{palabra}%"),
+                ))
+
     return render_template(
         "turnos/lista.html", turnos=consulta.limit(200).all(),
-        periodo=periodo, estado=estado, estados=ESTADOS,
+        periodo=periodo, estado=estado, estados=ESTADOS, dia=dia,
+        profesional=profesional, paciente=paciente, es_personal=es_personal,
+        profesionales=agenda_service.listar_profesionales() if es_personal else [],
+    )
+
+
+@bp.route("/calendario")
+def calendario():
+    es_personal = current_user.rol in turnos_service.ROLES_PERSONAL
+    primero = calendario_service.leer_mes(request.args.get("mes"))
+    profesional = request.args.get("profesional", "") if es_personal else ""
+    return render_template(
+        "turnos/calendario.html",
+        cal=calendario_service.calendario_mes(current_user, primero, profesional),
+        profesional=profesional, es_personal=es_personal,
+        profesionales=agenda_service.listar_profesionales() if es_personal else [],
     )
 
 
@@ -94,6 +140,9 @@ def nuevo():
         elegido = request.args.get("profesional")
         if elegido in {c.value for c in form.profesional_dni.choices}:
             form.profesional_dni.data = elegido
+        # Viene de la ficha de un paciente ("Darle un turno").
+        if pide_paciente and request.args.get("paciente"):
+            form.cliente_dni.data = normalizar_dni(request.args["paciente"])
 
     if form.validate_on_submit():
         cliente_dni = form.cliente_dni.data if pide_paciente else current_user.dni
@@ -202,3 +251,19 @@ def disponibilidad():
 
     horas = turnos_service.horarios_disponibles(profesional_dni, servicio_id, fecha, excluir)
     return jsonify(fecha=fecha.isoformat(), horarios=[h.strftime("%H:%M") for h in horas])
+
+
+@api_bp.route("/paciente")
+@login_required
+def paciente():
+    """GET /api/paciente?dni=DNI -> nombre del paciente, para confirmar a quién se le da el turno.
+
+    Devuelve datos mínimos (nombre y apellido) y solo con el DNI exacto.
+    Un paciente no puede consultar a otros pacientes.
+    """
+    if current_user.rol == "cliente":
+        abort(403)
+    usuario = usuarios_service.paciente_por_dni(request.args.get("dni", ""))
+    if usuario is None:
+        return jsonify(error="No hay un paciente activo con ese DNI."), 404
+    return jsonify(dni=usuario.dni, nombre=usuario.nombre_completo)

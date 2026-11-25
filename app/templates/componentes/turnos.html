@@ -33,3 +33,20 @@
     {% endfor %}
   </div>
 {% endmacro %}
+
+{# Filas de cartel de turnos (dashboards). Se importa "with context" por acciones(). #}
+{% macro filas_turnos(turnos, volver, ver_fecha=True, ver_paciente=False, ver_profesional=True) %}
+  <ul class="lista-turnos">
+    {% for t in turnos %}
+    <li>
+      <p class="cuando">{{ t.hora_inicio|hora }}<span>{{ t.fecha|fecha_corta if ver_fecha else 'hasta ' ~ t.hora_fin|hora }}</span></p>
+      <p class="que">
+        <strong>{{ t.cliente.nombre_completo if ver_paciente else t.servicio.nombre }}</strong>
+        <span>{% if ver_paciente %}{{ t.servicio.nombre }}{% if ver_profesional %} · {{ t.profesional.usuario.nombre_completo }}{% endif %}{% else %}{{ t.profesional.usuario.nombre_completo }}{% endif %}</span>
+      </p>
+      <div>{{ estado(t.estado) }}</div>
+      {{ acciones(t, volver) }}
+    </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

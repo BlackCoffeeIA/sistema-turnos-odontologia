@@ -1,42 +1,49 @@
 {% extends "base_panel.html" %}
 {% from "componentes/formularios.html" import campo %}
+{% from "componentes/iconos.html" import icono %}
 {% block titulo_panel %}Horarios de {{ profesional.usuario.nombre_completo }}{% endblock %}
 {% block contenido_panel %}
-<h1>Horarios de {{ profesional.usuario.nombre_completo }}</h1>
-<p>{{ profesional.especialidad }} · Los turnos se ofrecen en bloques de 30 minutos dentro de cada franja.</p>
-
-<div class="tabla-contenedor">
-  <table>
-    <thead><tr><th scope="col">Día</th><th scope="col">Desde</th><th scope="col">Hasta</th><th scope="col"></th></tr></thead>
-    <tbody>
-      {% for h in profesional.horarios %}
-      <tr>
-        <td>{{ h.nombre_dia }}</td>
-        <td>{{ h.hora_inicio.strftime('%H:%M') }}</td>
-        <td>{{ h.hora_fin.strftime('%H:%M') }}</td>
-        <td>
-          <form method="post" action="{{ url_for('admin.eliminar_franja', franja_id=h.id) }}"
-                data-confirmar="¿Eliminar la franja del {{ h.nombre_dia }} {{ h.hora_inicio.strftime('%H:%M') }}–{{ h.hora_fin.strftime('%H:%M') }}?">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="boton-secundario">Eliminar</button>
-          </form>
-        </td>
-      </tr>
-      {% else %}
-      <tr><td colspan="4">Este profesional todavía no tiene horarios.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<p class="volver"><a href="{{ url_for('admin.horarios') }}">{{ icono('atras', 'icono-chico') }}Todos los horarios</a></p>
+<div class="panel-titulo">
+  <div>
+    <h1>{{ profesional.usuario.nombre_completo }}</h1>
+    <p>{{ profesional.especialidad }} · Se puede cargar más de una franja por día (por ejemplo, mañana y tarde).</p>
+  </div>
 </div>
 
-<h2>Agregar franja</h2>
-<form method="post" novalidate class="formulario">
-  {{ form.hidden_tag() }}
-  {{ campo(form.dia_semana) }}
-  {{ campo(form.hora_inicio) }}
-  {{ campo(form.hora_fin) }}
-  <button type="submit">Agregar franja</button>
-</form>
-<p><a href="{{ url_for('admin.horarios') }}">Volver a todos los horarios</a></p>
+<div class="columnas-panel">
+  <section aria-labelledby="titulo-franjas">
+    <h2 id="titulo-franjas" class="titulo-bloque">Franjas semanales</h2>
+    <ul class="lista-franjas">
+      {% for h in profesional.horarios %}
+      <li>
+        <strong>{{ h.nombre_dia }}</strong>
+        <span class="numeros">{{ h.hora_inicio|hora }} a {{ h.hora_fin|hora }}</span>
+        <form method="post" action="{{ url_for('admin.eliminar_franja', franja_id=h.id) }}"
+              data-confirmar="¿Eliminar la franja del {{ h.nombre_dia }} {{ h.hora_inicio|hora }}–{{ h.hora_fin|hora }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="boton-peligro">Eliminar<span class="visualmente-oculto"> franja del {{ h.nombre_dia }}</span></button>
+        </form>
+      </li>
+      {% else %}
+      <li class="dato-chico">Todavía no tiene horarios: no aparece para reservar hasta que cargues al menos una franja.</li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section class="placa-clara bloque-lateral" aria-labelledby="titulo-agregar">
+    <h2 id="titulo-agregar">Agregar franja</h2>
+    <form method="post" novalidate class="formulario">
+      {{ form.hidden_tag() }}
+      {{ campo(form.dia_semana) }}
+      <div class="registro-grilla">
+        {{ campo(form.hora_inicio) }}
+        {{ campo(form.hora_fin) }}
+      </div>
+      <p class="ayuda">En horas enteras o medias (09:00, 09:30…). No puede pisarse con otra franja del mismo día.</p>
+      <div class="formulario-pie"><button type="submit">{{ icono('mas') }}Agregar franja</button></div>
+    </form>
+  </section>
+</div>
 <script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
 {% endblock %}

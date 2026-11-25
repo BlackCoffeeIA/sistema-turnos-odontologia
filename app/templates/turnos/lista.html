@@ -1,55 +1,95 @@
 {% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
 {% from "componentes/turnos.html" import estado as badge, acciones with context %}
-{% block titulo_panel %}Turnos{% endblock %}
+{% set propio = current_user.rol in ('cliente', 'profesional') %}
+{% block titulo_panel %}{{ 'Mis turnos' if propio else 'Turnos' }}{% endblock %}
 {% block contenido_panel %}
-<h1>{{ 'Mis turnos' if current_user.rol in ('cliente', 'profesional') else 'Turnos' }}</h1>
+<div class="panel-titulo">
+  <div>
+    <h1>{% if dia %}Turnos del {{ dia|fecha_larga }}{% else %}{{ 'Mis turnos' if propio else 'Turnos' }}{% endif %}</h1>
+    <p>{{ turnos|length }} turno{{ 's' if turnos|length != 1 }}{{ ' (se muestran los primeros 200)' if turnos|length == 200 }}.</p>
+  </div>
+  <a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}{{ 'Reservar turno' if current_user.rol == 'cliente' else 'Nuevo turno' }}</a>
+</div>
 
-<form method="get" class="filtros">
-  <label>Período
-    <select name="periodo">
-      {% for valor, texto in [('proximos', 'Próximos'), ('pasados', 'Pasados'), ('todos', 'Todos')] %}
-        <option value="{{ valor }}" {{ 'selected' if periodo == valor }}>{{ texto }}</option>
-      {% endfor %}
-    </select>
-  </label>
+<form method="get" class="filtros placa-clara" aria-label="Filtrar turnos">
+  {% if dia %}
+    <input type="hidden" name="dia" value="{{ dia.isoformat() }}">
+    <p class="filtro-dia">{{ icono('calendario') }}<span>Mostrando un solo día.</span>
+      <a href="{{ url_for('turnos.lista') }}">Ver todos los próximos</a></p>
+  {% else %}
+    <label>Período
+      <select name="periodo">
+        {% for valor, texto in [('proximos', 'Próximos'), ('pasados', 'Pasados'), ('todos', 'Todos')] %}
+          <option value="{{ valor }}" {{ 'selected' if periodo == valor }}>{{ texto }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  {% endif %}
   <label>Estado
     <select name="estado">
       <option value="">Todos</option>
       {% for e in estados %}<option value="{{ e }}" {{ 'selected' if estado == e }}>{{ e|capitalize }}</option>{% endfor %}
     </select>
   </label>
-  <button type="submit">Filtrar</button>
+  {% if es_personal %}
+    <label>Profesional
+      <select name="profesional">
+        <option value="">Todos</option>
+        {% for p in profesionales %}
+          <option value="{{ p.dni }}" {{ 'selected' if profesional == p.dni }}>{{ p.usuario.nombre_completo }}{{ ' (inactivo)' if not p.usuario.activo }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Paciente
+      <input type="search" name="paciente" value="{{ paciente }}" placeholder="Nombre o DNI">
+    </label>
+  {% endif %}
+  <button type="submit">{{ icono('buscar') }}Filtrar</button>
 </form>
 
 {% if turnos %}
 <div class="tabla-contenedor">
-  <table>
+  <table class="tabla-apilable">
+    <caption class="visualmente-oculto">Turnos</caption>
     <thead>
       <tr>
-        <th scope="col">Fecha</th><th scope="col">Horario</th>
+        <th scope="col">Cuándo</th>
         {% if current_user.rol != 'cliente' %}<th scope="col">Paciente</th>{% endif %}
+        <th scope="col">Servicio</th>
         {% if current_user.rol != 'profesional' %}<th scope="col">Profesional</th>{% endif %}
-        <th scope="col">Servicio</th><th scope="col">Estado</th><th scope="col">Acciones</th>
+        <th scope="col">Estado</th><th scope="col">Acciones</th>
       </tr>
     </thead>
     <tbody>
       {% for t in turnos %}
       <tr>
-        <td>{{ t.fecha.strftime('%d/%m/%Y') }}</td>
-        <td>{{ t.hora_inicio.strftime('%H:%M') }} – {{ t.hora_fin.strftime('%H:%M') }}</td>
-        {% if current_user.rol != 'cliente' %}<td>{{ t.cliente.nombre_completo }}<br><small>DNI {{ t.cliente_dni }}</small></td>{% endif %}
-        {% if current_user.rol != 'profesional' %}<td>{{ t.profesional.usuario.nombre_completo }}</td>{% endif %}
-        <td>{{ t.servicio.nombre }}</td>
-        <td>{{ badge(t.estado) }}</td>
-        <td>{{ acciones(t, request.full_path) }}</td>
+        <td data-etiqueta="Cuándo" class="celda-cuando">
+          <strong>{{ t.hora_inicio|hora }}–{{ t.hora_fin|hora }}</strong>
+          <span>{{ t.fecha|fecha_corta }}{{ '/' ~ t.fecha.year if t.fecha.year != hoy().year }}</span>
+        </td>
+        {% if current_user.rol != 'cliente' %}
+        <td data-etiqueta="Paciente">
+          {% if es_personal %}<a href="{{ url_for('usuarios.detalle', dni=t.cliente_dni) }}">{{ t.cliente.nombre_completo }}</a>{% else %}{{ t.cliente.nombre_completo }}{% endif %}
+          <small class="numeros">DNI {{ t.cliente_dni }}{% if t.cliente.telefono %} · {{ t.cliente.telefono }}{% endif %}</small>
+        </td>
+        {% endif %}
+        <td data-etiqueta="Servicio">{{ t.servicio.nombre }}</td>
+        {% if current_user.rol != 'profesional' %}<td data-etiqueta="Profesional">{{ t.profesional.usuario.nombre_completo }}</td>{% endif %}
+        <td data-etiqueta="Estado">{{ badge(t.estado) }}</td>
+        <td data-etiqueta="Acciones">{{ acciones(t, request.full_path) }}</td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 {% else %}
-  <p>No hay turnos para mostrar con estos filtros.</p>
+  <section class="placa-clara sin-turnos">
+    <span class="pictograma pictograma-menta">{{ icono('calendario') }}</span>
+    <h2>No hay turnos con estos filtros</h2>
+    <p>Probá con otro período o estado, o mirá el calendario del mes.</p>
+    <a class="boton boton-secundario" href="{{ url_for('turnos.calendario') }}">Ver calendario</a>
+  </section>
 {% endif %}
-<p><a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ 'Reservar turno' if current_user.rol == 'cliente' else 'Nuevo turno' }}</a></p>
 <script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
 {% endblock %}

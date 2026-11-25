@@ -40,4 +40,9 @@ Se usó la skill **Impeccable** de Claude Code:
 
 ## Pantallas con el diseño definitivo
 
-Web pública, login, registro, panel del paciente y reserva de turno. El resto de los paneles se integra en la Fase 5 con este mismo sistema.
+Todas. En la Fase 4 se diseñaron la web pública, el login, el registro, el panel del paciente y la reserva. En la Fase 5 se sumaron, con el mismo sistema y sin colores nuevos:
+
+- **Paneles** de administración (tablero de cifras y estadísticas del mes), recepción (buscador de pacientes, agenda del día y turnos por confirmar) y profesional (próximo paciente y agenda del día).
+- **Calendario mensual**: el día de hoy lleva el marcador salmón, porque es «estás acá» en el tiempo. Los turnos pendientes tienen borde punteado.
+- **Usuarios y pacientes**: búsqueda, ficha, alta con contraseña temporal y desactivación.
+- **Mis datos**, servicios, horarios y reprogramar.

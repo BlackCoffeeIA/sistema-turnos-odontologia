@@ -1,8 +1,9 @@
-"""Inicio de sesión, registro de clientes, cierre de sesión y cambio de contraseña."""
+"""Inicio de sesión, registro de clientes, cierre de sesión, contraseña y datos propios."""
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from app.forms.auth import CambiarPasswordForm, LoginForm, RegistroForm
+from app.forms.usuarios import ContactoForm
 from app.services import usuarios_service
 from app.services.errores import ErrorNegocio
 from app.utils.decoradores import url_dashboard
@@ -83,3 +84,21 @@ def cambiar_password():
             return redirect(url_dashboard(current_user))
 
     return render_template("auth/cambiar_password.html", form=form)
+
+
+@bp.route("/mi-cuenta", methods=["GET", "POST"])
+@login_required
+def perfil():
+    """Datos propios: todos ven los suyos y pueden cambiar email y teléfono."""
+    form = ContactoForm(obj=current_user)
+    if form.validate_on_submit():
+        try:
+            usuarios_service.editar_contacto_propio(
+                current_user, email=form.email.data, telefono=form.telefono.data
+            )
+        except ErrorNegocio as error:
+            flash(str(error), "error")
+        else:
+            flash("Tus datos de contacto se actualizaron.", "exito")
+            return redirect(url_for("auth.perfil"))
+    return render_template("auth/perfil.html", form=form, profesional=current_user.profesional)

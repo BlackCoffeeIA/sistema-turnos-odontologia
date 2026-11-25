@@ -33,6 +33,8 @@ El núcleo es el **módulo de turnos**: disponibilidad calculada a partir de los
 | 9 | Transiciones de estado | Pendiente → Confirmado / Cancelado; Confirmado → Atendido / Cancelado. Atendido y Cancelado son finales. "Atendido" solo para turnos de hoy o pasados. |
 | 10 | Límite para cancelar o reprogramar | Solo turnos futuros no finalizados. Sin regla de horas mínimas, para simplificar. |
 | 11 | Horarios con corte al mediodía | Se permiten varias franjas por día; se valida que no se superpongan. |
+| 12 | ¿Se puede cambiar el rol de una cuenta? (Fase 5) | No: el rol se elige al crearla. Cambiarlo dejaría turnos o datos de profesional inconsistentes; si hace falta, se desactiva y se crea otra cuenta. |
+| 13 | Recepción y contraseñas (Fase 5) | Recepción crea pacientes con contraseña temporal, pero solo el admin restablece contraseñas ajenas. La temporal se muestra una sola vez, nunca se guarda en texto plano ni en mensajes flash. |
 
 ## 3. Estructura del proyecto
 
@@ -90,7 +92,7 @@ Cada fase termina con un commit y un resumen: qué se implementó, cómo se prue
 | **2. Backend base** ✅ | `config.py` y `.env`, `create_app`, modelos, `flask init-db`, `flask seed`, `flask crear-admin`, login por DNI, registro de clientes, logout, cambio de contraseña obligado, decorador `@rol_requerido`, redirección por rol, CSRF. Tests de autenticación. |
 | **3. Turnos** ✅ | Gestión de servicios y horarios, cálculo de disponibilidad, reservar / reprogramar / cancelar / confirmar / atender con transacción y bloqueo. Endpoint JSON `GET /api/disponibilidad`. Tests de superposición y concurrencia. |
 | **4. Diseño (Impeccable)** ✅ | Cargar Impeccable y su contexto, definir sistema visual (paleta, tipografía, tokens CSS, componentes). Primero página pública + login/registro + un dashboard representativo, para validar la identidad visual. Documentar en `docs/diseno.md`. |
-| **5. Integración por roles** | Dashboards y pantallas de admin, recepción, profesional y cliente con datos reales. Calendario mensual, listados con filtros y búsqueda. |
+| **5. Integración por roles** ✅ | Dashboards y pantallas de admin, recepción, profesional y cliente con datos reales. Calendario mensual, listados con filtros y búsqueda. |
 | **6. Pruebas y documentación** | Pruebas de permisos de los 4 roles, reservas y duplicados, responsive y accesibilidad, usuarios de prueba, README final y guion de demostración. |
 
 ## 6. Ejecución local

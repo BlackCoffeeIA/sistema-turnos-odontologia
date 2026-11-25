@@ -1,0 +1,54 @@
+{% extends "base_panel.html" %}
+{% from "componentes/formularios.html" import campo %}
+{% from "componentes/iconos.html" import icono %}
+{% block titulo_panel %}Mis datos{% endblock %}
+{% block contenido_panel %}
+<div class="panel-titulo">
+  <div>
+    <h1>Mis datos</h1>
+    <p>Podés actualizar tu email y tu teléfono. Para corregir tu nombre o DNI, pedíselo a la clínica.</p>
+  </div>
+</div>
+
+<div class="columnas-panel">
+  <section aria-labelledby="titulo-contacto">
+    <h2 id="titulo-contacto" class="titulo-bloque">Contacto</h2>
+    <form method="post" novalidate class="formulario placa-clara">
+      {{ form.hidden_tag() }}
+      <dl class="datos">
+        <div><dt>Nombre</dt><dd>{{ current_user.nombre_completo }}</dd></div>
+        <div><dt>DNI</dt><dd class="numeros">{{ current_user.dni }}</dd></div>
+        <div><dt>Cuenta</dt><dd>{{ current_user.nombre_rol }}</dd></div>
+      </dl>
+      {{ campo(form.email, autocomplete='email') }}
+      {{ campo(form.telefono, autocomplete='tel', inputmode='tel') }}
+      <div class="formulario-pie">
+        <button type="submit">Guardar cambios</button>
+        <a href="{{ url_for('auth.cambiar_password') }}">Cambiar contraseña</a>
+      </div>
+    </form>
+  </section>
+
+  {% if profesional %}
+  <section class="placa consultorio-propio" aria-labelledby="titulo-consultorio">
+    <h2 id="titulo-consultorio">Tu consultorio</h2>
+    <dl>
+      <div><dt>Especialidad</dt><dd>{{ profesional.especialidad }}</dd></div>
+      <div><dt>Matrícula</dt><dd class="numeros">{{ profesional.matricula_ficticia }}</dd></div>
+      {% if profesional.descripcion %}<div><dt>Presentación</dt><dd>{{ profesional.descripcion }}</dd></div>{% endif %}
+    </dl>
+    <table class="tabla-horario tabla-horario-placa">
+      <caption>Horarios de atención</caption>
+      <tbody>
+        {% for h in profesional.horarios %}
+          <tr><th scope="row">{{ h.nombre_dia }}</th><td>{{ h.hora_inicio|hora }} a {{ h.hora_fin|hora }}</td></tr>
+        {% else %}
+          <tr><td colspan="2">Todavía no tenés horarios cargados.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="placa-nota">Los horarios y la especialidad los carga la administración. Si hay que cambiarlos, avisale.</p>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

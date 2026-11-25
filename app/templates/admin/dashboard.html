@@ -1,8 +1,86 @@
 {% extends "base_panel.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% from "componentes/turnos.html" import estado as badge, filas_turnos with context %}
 {% block titulo_panel %}Panel de administración{% endblock %}
 {% block contenido_panel %}
-<p class="rol">{{ current_user.nombre_rol }}</p>
-<h1>Hola, {{ current_user.nombre }}</h1>
-<p>Gestioná turnos, servicios y horarios desde el menú.</p>
-<p>El resumen de este panel se completa en la Fase 5.</p>
+{% set mes = resumen.mes|nombre_mes %}
+<div class="panel-titulo">
+  <div>
+    <h1>Hola, {{ current_user.nombre }}</h1>
+    <p>Así está la clínica hoy.</p>
+  </div>
+  <div class="panel-titulo-acciones">
+    <a class="boton boton-secundario" href="{{ url_for('usuarios.nuevo') }}">{{ icono('grupo') }}Nuevo usuario</a>
+    <a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Nuevo turno</a>
+  </div>
+</div>
+
+{% for profesional, cantidad in resumen.avisos %}
+  <p class="mensaje mensaje-aviso">
+    {{ icono('aviso') }}
+    <span>{{ profesional.usuario.nombre_completo }} está desactivado y todavía tiene {{ cantidad }} turno{{ 's' if cantidad != 1 }} futuro{{ 's' if cantidad != 1 }}.
+      <a href="{{ url_for('turnos.lista', profesional=profesional.dni) }}">Ver sus turnos</a></span>
+  </p>
+{% endfor %}
+
+<div class="columnas-panel">
+  <section aria-labelledby="titulo-agenda">
+    <div class="bloque-cabeza">
+      <h2 id="titulo-agenda" class="titulo-bloque">Agenda de hoy</h2>
+      <a href="{{ url_for('turnos.lista', dia=hoy().isoformat()) }}">Ver el día completo</a>
+    </div>
+    {% if agenda %}
+      {{ filas_turnos(agenda, url_for('admin.dashboard'), ver_fecha=False, ver_paciente=True) }}
+    {% else %}
+      <p class="placa-clara vacio">Hoy no hay turnos reservados.</p>
+    {% endif %}
+  </section>
+
+  {# Tablero de la clínica: filas de cartel con cifras, no tarjetas de métricas. #}
+  <section class="placa tablero" aria-labelledby="titulo-tablero">
+    <h2 id="titulo-tablero">La clínica en cifras</h2>
+    <dl>
+      <div><dt>Turnos de hoy</dt><dd>{{ resumen.turnos_hoy }}</dd></div>
+      <div>
+        <dt><a href="{{ url_for('turnos.lista', estado='pendiente') }}">Por confirmar</a></dt>
+        <dd>{{ resumen.pendientes }}</dd>
+      </div>
+      <div><dt>Turnos en {{ mes }}</dt><dd>{{ resumen.turnos_mes }}</dd></div>
+      <div><dt><a href="{{ url_for('usuarios.lista', rol='cliente', estado='activos') }}">Pacientes activos</a></dt><dd>{{ resumen.pacientes }}</dd></div>
+      <div><dt><a href="{{ url_for('usuarios.lista', rol='profesional', estado='activos') }}">Profesionales activos</a></dt><dd>{{ resumen.profesionales }}</dd></div>
+    </dl>
+    <p class="tablero-pie">Los turnos cancelados no se cuentan.</p>
+  </section>
+</div>
+
+<div class="columnas-iguales">
+  <section aria-labelledby="titulo-estados">
+    <h2 id="titulo-estados" class="titulo-bloque">Turnos de {{ mes }} por estado</h2>
+    <ul class="filas-cifra">
+      {% for estado, cantidad in resumen.por_estado %}
+        <li>
+          {{ badge(estado) }}
+          <span class="cifra">{{ cantidad }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  <section aria-labelledby="titulo-profesionales">
+    <h2 id="titulo-profesionales" class="titulo-bloque">Turnos de {{ mes }} por profesional</h2>
+    {% set maximo = (resumen.por_profesional|map(attribute=1)|max) if resumen.por_profesional else 0 %}
+    <ul class="filas-cifra">
+      {% for profesional, cantidad in resumen.por_profesional %}
+        <li>
+          <span class="quien"><strong>{{ profesional.usuario.nombre_completo }}</strong><span>{{ profesional.especialidad }}</span></span>
+          <span class="barra" aria-hidden="true"><i style="width: {{ (cantidad / maximo * 100)|round(0) if maximo else 0 }}%"></i></span>
+          <span class="cifra">{{ cantidad }}</span>
+        </li>
+      {% else %}
+        <li>No hay profesionales activos.</li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+<script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
 {% endblock %}

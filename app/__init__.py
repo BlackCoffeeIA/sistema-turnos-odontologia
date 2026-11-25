@@ -26,7 +26,7 @@ def create_app(config_class=Config):
     login_manager.session_protection = "strong"
 
     from app import models  # noqa: F401  (registra las tablas)
-    from app.routes import admin_agenda, auth, publico, turnos  # noqa: F401
+    from app.routes import admin_agenda, auth, publico, turnos, usuarios  # noqa: F401
     from app.routes.paneles import BLUEPRINTS
     from app.services.turnos_service import acciones_permitidas
 
@@ -34,6 +34,7 @@ def create_app(config_class=Config):
     app.register_blueprint(auth.bp)
     app.register_blueprint(turnos.bp)
     app.register_blueprint(turnos.api_bp)
+    app.register_blueprint(usuarios.bp)
     for bp in BLUEPRINTS:  # admin_agenda agrega sus rutas a admin_bp antes de registrarlo
         app.register_blueprint(bp)
 

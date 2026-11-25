@@ -329,7 +329,18 @@ Pasos horizontales sobre una línea de 8 px. Por venir: línea y círculo con bo
 Bloques de 8 px de radio con pictograma y texto 600: menta (éxito/info), `salmon-claro` (aviso), `error-fondo` (error).
 
 ### Tablas
-Contenedor blanco con borde menta de 2 px y 12 px de radio, scroll horizontal; cabecera menta con texto petróleo 800 a 1rem; celdas de 16 px separadas por filete menta; cifras tabulares.
+Contenedor blanco con borde menta de 2 px y 12 px de radio, scroll horizontal; cabecera menta con texto petróleo 800 a 1rem; celdas de 16 px separadas por filete menta; cifras tabulares. La tabla de turnos (`.tabla-apilable`) se apila bajo 48rem: cada fila es una ficha con rótulos (`data-etiqueta`) en `tinta-suave` a la izquierda.
+
+### Paneles por rol (Fase 5)
+- **Tablero de la clínica** (`.tablero`): una placa petróleo con cifras en filas de cartel (rótulo a la izquierda, cifra 2rem 800 tabular a la derecha, filetes `petroleo-borde`). No hay tarjetas de métricas.
+- **Filas con cifra** (`.filas-cifra`): estadísticas del mes como filas; la carga por profesional lleva una barra de 8 px teal sobre menta (`.barra`), con la cifra escrita al lado.
+- **Agenda del día**: `filas_turnos()` en `componentes/turnos.html` (hora, persona, servicio, estado y acciones). En las columnas del panel las acciones bajan a su propia línea; en bloques laterales (`.compacta`) también.
+- **Calendario mensual** (`.calendario`): tabla de 7 columnas, lunes primero. Días de otro mes en `fondo`. Cada turno es una ficha menta; los pendientes, blancos con borde punteado `trazo` (más una leyenda: nunca solo color). **Hoy** lleva el número en círculo salmón con aro petróleo y el rótulo «Hoy»: es «estás acá» en el tiempo, la misma regla del salmón. Bajo 62rem cada día muestra solo la cantidad en una ficha teal.
+- **Personas** (`.lista-personas`): filas con iniciales menta de 48 px, nombre 1.1875rem, DNI/email/teléfono en `tinta-suave`, rol como ficha y estados de cuenta como badges (Inactiva, Clave temporal). Cuentas inactivas con iniciales gris azulado.
+- **Ficha de persona** (`.ficha-persona`): iniciales de 64 px + nombre como título + rótulos. Datos fijos (matrícula) en un campo punteado `.dato-fijo`.
+- **Contraseña temporal** (`.clave-temporal`): placa petróleo con la clave a 2–3rem, espaciada 0.08em sobre `petroleo-claro`, seleccionable de un toque; se muestra una sola vez (respuesta `no-store`).
+- **Búsqueda de mostrador** (`.busqueda`): campo de 64 px con botón «Buscar», primer elemento del panel de recepción.
+- **Confirmación de paciente** (`.paciente-encontrado`): bloque menta con el nombre (o `error-fondo` si no existe) bajo el campo DNI al dar un turno.
 
 ## Do's and Don'ts
 
@@ -352,4 +363,4 @@ Contenedor blanco con borde menta de 2 px y 12 px de radio, scroll horizontal; c
 - **Don't** incorporar una segunda familia tipográfica ni bajar texto de lectura a menos de 1rem.
 - **Don't** agregar rótulos chicos en mayúsculas sobre los títulos de sección: el título de la parada ya dice dónde estás. Las mayúsculas quedan para el `cartel-calle`.
 
-Pendiente (Fase 5, a construir sobre este sistema): contenido de los paneles de administración, recepción y profesional, calendario mensual y pantallas de gestión de usuarios.
+Fase 5: los paneles de los cuatro roles, el calendario, la gestión de usuarios y «Mis datos» extienden este sistema sin agregar colores ni tipografías (ver «Paneles por rol»).
