@@ -46,7 +46,7 @@ La reserva muestra solo horarios realmente libres, calculados en el servidor a p
 
 - Profesionales, servicios y horarios ficticios del seed (`app/seed.py`): Valeria Medina (Odontología general), Diego Paredes (Ortodoncia), Carla Ibarra (Endodoncia) y 7 servicios con descripción y duración.
 - Datos de contacto: **ficticios, autorizados por el usuario** (dirección inventada en CABA, teléfono 11 5555-xxxx, email con dominio `.test`, horario coherente con los horarios del seed).
-- **Fotos:** en el rediseño de la web pública el usuario pidió fotos: se usan dos fotos de licencia libre de Unsplash (consultorio), ilustrativas y acreditadas en `app/static/images/CREDITOS.md`. Los profesionales **no** llevan fotos de personas reales: avatares con iniciales.
+- **Fotos:** en el rediseño de la web pública el usuario pidió fotos: se usan dos fotos de licencia libre de Unsplash (consultorio), ilustrativas y acreditadas en `app/static/images/CREDITOS.md`. Los profesionales usan las **fotos que proveyó el usuario** (`app/static/images/profesionales/`, campo `foto_perfil`); sin foto, se muestran iniciales.
 - **No existen** testimonios, reseñas, premios, cifras de pacientes ni obras sociales: no inventarlos.
 
 ## Product Principles

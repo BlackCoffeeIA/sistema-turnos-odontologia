@@ -97,7 +97,12 @@
       <li class="tarjeta tarjeta-profesional">
         <article aria-labelledby="prof-{{ p.datos.dni }}">
           <div class="profesional-cabeza">
-            <span class="iniciales" aria-hidden="true">{{ u.nombre[0] }}{{ u.apellido[0] }}</span>
+            {% if p.datos.foto_perfil %}
+              <img class="profesional-foto" src="{{ url_for('static', filename=p.datos.foto_perfil) }}" width="320" height="400"
+                   loading="lazy" alt="Foto de {{ u.nombre_completo }}">
+            {% else %}
+              <span class="iniciales" aria-hidden="true">{{ u.nombre[0] }}{{ u.apellido[0] }}</span>
+            {% endif %}
             <div>
               <h3 id="prof-{{ p.datos.dni }}">{{ u.nombre_completo }}</h3>
               <p class="especialidad">{{ p.datos.especialidad }}</p>

@@ -23,19 +23,22 @@ USUARIOS = [
 
 PROFESIONALES = [
     {
-        "dni": "30000001", "nombre": "Valeria", "apellido": "Medina",
+        "dni": "30000001", "foto_perfil": "images/profesionales/valeria-medina.webp",
+        "nombre": "Valeria", "apellido": "Medina",
         "email": "valeria.medina@sonrisadental.test", "telefono": "11 5555-0101",
         "especialidad": "Odontología general", "matricula_ficticia": "MF-1001",
         "descripcion": "Consultas, controles, limpiezas y arreglos. Atención para toda la familia.",
     },
     {
-        "dni": "30000002", "nombre": "Diego", "apellido": "Paredes",
+        "dni": "30000002", "foto_perfil": "images/profesionales/diego-paredes.webp",
+        "nombre": "Diego", "apellido": "Paredes",
         "email": "diego.paredes@sonrisadental.test", "telefono": "11 5555-0102",
         "especialidad": "Ortodoncia", "matricula_ficticia": "MF-1002",
         "descripcion": "Brackets, alineadores y controles de ortodoncia para adolescentes y adultos.",
     },
     {
-        "dni": "30000003", "nombre": "Carla", "apellido": "Ibarra",
+        "dni": "30000003", "foto_perfil": "images/profesionales/carla-ibarra.webp",
+        "nombre": "Carla", "apellido": "Ibarra",
         "email": "carla.ibarra@sonrisadental.test", "telefono": "11 5555-0103",
         "especialidad": "Endodoncia", "matricula_ficticia": "MF-1003",
         "descripcion": "Tratamientos de conducto y urgencias por dolor dental.",

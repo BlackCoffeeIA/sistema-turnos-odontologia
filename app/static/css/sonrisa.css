@@ -324,6 +324,10 @@ small { font-size: 0.9375rem; }
 .tarjeta-profesional article { display: flex; flex-direction: column; gap: calc(var(--m) * 2); height: 100%; }
 .profesional-cabeza { display: flex; align-items: center; gap: calc(var(--m) * 2); }
 .profesional-cabeza .iniciales { width: calc(var(--m) * 9); height: calc(var(--m) * 9); font-size: 1.625rem; background: var(--menta); color: var(--teal-oscuro); }
+.profesional-foto {
+  flex: none; width: calc(var(--m) * 12); height: calc(var(--m) * 14); object-fit: cover; object-position: center top;
+  border-radius: 14px; background: var(--menta); box-shadow: inset 0 0 0 1px var(--borde-suave);
+}
 .tarjeta-profesional .especialidad { color: var(--teal); font-weight: 700; font-size: 1rem; }
 .tarjeta-profesional .matricula { font-size: 0.9375rem; }
 .profesional-texto { flex: 1; }
