@@ -320,7 +320,6 @@ small { font-size: 0.9375rem; }
   border-radius: 14px; background: var(--menta); color: var(--teal);
 }
 .tarjeta-icono .icono { width: 1.875rem; height: 1.875rem; }
-.tarjeta-pie { margin-top: auto; padding-top: calc(var(--m) * 0.5); }
 
 .tarjeta-profesional article { display: flex; flex-direction: column; gap: calc(var(--m) * 2); height: 100%; }
 .profesional-cabeza { display: flex; align-items: center; gap: calc(var(--m) * 2); }
@@ -405,7 +404,7 @@ small { font-size: 0.9375rem; }
 @media (min-width: 62rem) { .clinica { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: calc(var(--m) * 8); } }
 
 /* Pie: contacto, horario y enlaces */
-.pie { background: var(--petroleo); color: var(--tinta-en-placa); padding-top: calc(var(--m) * 8); margin-top: calc(var(--m) * 4); border-radius: clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px) 0 0; }
+.pie { background: var(--petroleo); color: var(--tinta-en-placa); padding-block: calc(var(--m) * 8); margin-top: calc(var(--m) * 4); border-radius: clamp(24px, 4vw, 56px) clamp(24px, 4vw, 56px) 0 0; }
 .pie-grilla { display: grid; gap: calc(var(--m) * 5); }
 .pie h3 { color: var(--blanco); font-size: 1.0625rem; font-weight: 700; margin-bottom: calc(var(--m) * 2); }
 .pie .marca { color: var(--blanco); }
@@ -423,8 +422,6 @@ small { font-size: 0.9375rem; }
 .pie-horario td { text-align: right; color: var(--blanco); font-weight: 600; }
 .pie-horario tbody tr:hover { background: none; }
 .pie-horario tbody tr:last-child th, .pie-horario tbody tr:last-child td { border-bottom: 1px solid var(--petroleo-borde); }
-.pie-aviso { margin-top: calc(var(--m) * 6); padding-block: calc(var(--m) * 2.5) calc(var(--m) * 3.5); border-top: 1px solid var(--petroleo-borde); font-size: 1rem; }
-.pie-aviso p { max-width: 70ch; }
 @media (min-width: 48rem) { .pie-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 62rem) { .pie-grilla { grid-template-columns: 1.4fr 1.2fr 1fr 0.8fr; gap: calc(var(--m) * 6); } }
 

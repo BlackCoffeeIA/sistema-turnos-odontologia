@@ -25,7 +25,8 @@ def test_portada_lista_servicios_y_profesionales_activos(client, crear_usuario):
     db.session.commit()
 
     html = _portada(client)
-    assert "Limpieza dental" in html and "Blanqueamiento" in html and "60 min" in html
+    assert "Limpieza dental" in html and "Blanqueamiento" in html
+    assert "60 min" not in html  # la duración no se muestra en la web pública
     assert "Servicio retirado" not in html
     assert "Valeria Medina" in html and "Matrícula MF-30000001" in html
     assert "Diego Inactivo" not in html

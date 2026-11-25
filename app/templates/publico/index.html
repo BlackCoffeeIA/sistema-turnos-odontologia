@@ -1,6 +1,5 @@
 {% extends "base_publico.html" %}
 {% from "componentes/iconos.html" import icono %}
-{% from "componentes/turnos.html" import ficha_duracion %}
 {% block titulo %}Clínica Sonrisa Dental · Reservá tu turno online{% endblock %}
 
 {# Pictograma de cada servicio según su nombre (los servicios vienen de la base). #}
@@ -59,7 +58,7 @@
   <div class="contenedor">
     <div class="seccion-cabeza">
       <h2 id="titulo-servicios">Servicios odontológicos</h2>
-      <p>Tratamientos para el cuidado de toda la boca. La duración te indica cuánto tiempo reservás en la agenda.</p>
+      <p>Tratamientos para el cuidado de toda la boca.</p>
     </div>
     {% if servicios %}
     <ul class="grilla-tarjetas">
@@ -68,7 +67,6 @@
         <span class="tarjeta-icono">{{ icono_servicio(s.nombre) }}</span>
         <h3>{{ s.nombre }}</h3>
         {% if s.descripcion %}<p>{{ s.descripcion }}</p>{% endif %}
-        <div class="tarjeta-pie">{{ ficha_duracion(s.duracion_minutos) }}</div>
       </li>
       {% endfor %}
       {# Cierre de la grilla: completa la última fila con una invitación real a reservar. #}

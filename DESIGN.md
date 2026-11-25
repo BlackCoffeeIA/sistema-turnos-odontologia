@@ -382,11 +382,11 @@ Fase 5: los paneles de los cuatro roles, el calendario, la gestión de usuarios 
 - **Hero:** fondo menta tenue con esquinas inferiores redondeadas. H1 en Inter 750, de 40 a 64 px, tracking -0.035em, con la segunda línea en teal. Bajada de 2 líneas en `tinta-suave`. Botones grandes (primario y secundario). Tres datos verdaderos con pictograma en un cuadro blanco de 40 px. La foto del consultorio (4:3 o 5:4) tiene la esquina inferior izquierda muy curva (hasta 140 px) y es el único movimiento: se descubre con clip-path en 1.1 s y respeta reduced-motion.
 - **Accesos rápidos:** barra blanca de 20 px de radio, montada sobre el borde del hero. Lleva 4 enlaces reales (ícono teal de 32 px arriba, texto 700 y dato real abajo), separados por filetes. Son 2 columnas en móvil y 4 desde 48rem.
 - **Tarjetas** (`.tarjeta`): blanco, borde `borde-suave` de 1 px, radio 18 px y sombra muy sutil. En hover cambian borde y sombra, nunca se elevan. La grilla `.grilla-tarjetas` es de 1, 2 y 3 columnas.
-  - **Servicio:** ícono en un cuadro menta de 52 px, título de 1.25rem, descripción y ficha de duración al pie. La grilla se cierra con una tarjeta teal (`.tarjeta-cta`) que ocupa las columnas que faltan e invita a reservar.
+  - **Servicio:** ícono en un cuadro menta de 52 px, título de 1.25rem y descripción (la duración no se muestra en la web pública, a pedido del usuario). La grilla se cierra con una tarjeta teal (`.tarjeta-cta`) que ocupa las columnas que faltan e invita a reservar.
   - **Profesional:** iniciales de 72 px, nombre, especialidad en teal, matrícula y descripción. Debajo de un filete van los días y horas, y «Próximo libre» solo si sale de la agenda real. El botón «Ver disponibilidad» ocupa todo el ancho y entra a la reserva con el profesional ya elegido. Va sobre una banda `menta-tenue` redondeada.
 - **Cómo reservar:** 4 pasos con círculo menta (de 64 a 80 px), número en una ficha teal y chevrons `trazo` entre pasos. En móvil van en lista vertical, con el ícono a la izquierda.
 - **Nuestra clínica:** foto con la esquina superior derecha muy curva, dos párrafos y tres valores con pictograma.
-- **Pie:** petróleo con las esquinas superiores redondeadas. Tiene 4 columnas (marca, contacto con `id="contacto"`, horario y enlaces) y el aviso de que la clínica es ficticia.
+- **Pie:** petróleo con las esquinas superiores redondeadas. Tiene 4 columnas (marca, contacto con `id="contacto"`, horario y enlaces). Sin texto de aviso, a pedido del usuario.
 - **Reglas:**
   - Ningún texto, certificación ni cifra inventada: todo número sale de la base.
   - Nada de rótulos chicos sobre los títulos.
