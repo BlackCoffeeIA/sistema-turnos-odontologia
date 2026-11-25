@@ -1,6 +1,6 @@
 {% extends "base_panel.html" %}
 {% from "componentes/iconos.html" import icono %}
-{% from "componentes/turnos.html" import filas_turnos with context %}
+{% from "componentes/turnos.html" import filas_turnos, tabla_turnos with context %}
 {% block titulo_panel %}Atención al cliente{% endblock %}
 {% block contenido_panel %}
 <div class="panel-titulo">
@@ -15,7 +15,7 @@
 </div>
 
 {# Lo primero del mostrador: encontrar al paciente que llama o que llega. #}
-<form class="busqueda" method="get" action="{{ url_for('usuarios.lista') }}" role="search">
+<form class="busqueda tarjeta-panel" method="get" action="{{ url_for('usuarios.lista') }}" role="search">
   <label for="buscar-paciente">Buscar paciente</label>
   <div class="busqueda-fila">
     <input type="search" id="buscar-paciente" name="q" placeholder="Nombre, apellido o DNI" autocomplete="off">
@@ -23,33 +23,29 @@
   </div>
 </form>
 
-<div class="columnas-panel">
-  <section aria-labelledby="titulo-agenda">
+<section class="tarjeta-panel" aria-labelledby="titulo-agenda">
     <div class="bloque-cabeza">
-      <h2 id="titulo-agenda" class="titulo-bloque">Hoy · {{ agenda|length }} turno{{ 's' if agenda|length != 1 }}</h2>
-      <a href="{{ url_for('turnos.calendario') }}">Ver calendario</a>
+      <h2 id="titulo-agenda" class="titulo-bloque">Turnos de hoy <span class="contador">{{ agenda|length }}</span></h2>
+      <a class="enlace-fuerte" href="{{ url_for('turnos.calendario') }}">Ver calendario</a>
     </div>
     {% if agenda %}
-      {{ filas_turnos(agenda, url_for('recepcion.dashboard'), ver_fecha=False, ver_paciente=True) }}
+      {{ tabla_turnos(agenda, url_for('recepcion.dashboard'), titulo='Turnos de hoy') }}
     {% else %}
-      <p class="placa-clara vacio">Hoy no hay turnos reservados.</p>
+      <p class="vacio">Hoy no hay turnos reservados.</p>
     {% endif %}
   </section>
 
-  <section class="placa-clara bloque-lateral" aria-labelledby="titulo-pendientes">
-    <h2 id="titulo-pendientes">Por confirmar</h2>
+  <section class="tarjeta-panel" aria-labelledby="titulo-pendientes">
+    <h2 id="titulo-pendientes" class="titulo-bloque">Por confirmar <span class="contador">{{ total_pendientes }}</span></h2>
     {% if pendientes %}
-      <p class="dato-chico">{{ total_pendientes }} turno{{ 's' if total_pendientes != 1 }} pendiente{{ 's' if total_pendientes != 1 }} en los próximos 7 días.</p>
-      <div class="compacta">
-        {{ filas_turnos(pendientes, url_for('recepcion.dashboard'), ver_paciente=True) }}
-      </div>
+      <p class="dato-chico">Pendientes de los próximos 7 días.</p>
+      {{ filas_turnos(pendientes, url_for('recepcion.dashboard'), ver_paciente=True) }}
       {% if total_pendientes > pendientes|length %}
-        <a href="{{ url_for('turnos.lista', estado='pendiente') }}">Ver todos los pendientes</a>
+        <a class="enlace-fuerte" href="{{ url_for('turnos.lista', estado='pendiente') }}">Ver todos los pendientes</a>
       {% endif %}
     {% else %}
-      <p class="dato-chico">No hay turnos esperando confirmación en los próximos 7 días.</p>
+      <p class="vacio">No hay turnos esperando confirmación en los próximos 7 días.</p>
     {% endif %}
   </section>
-</div>
 <script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
 {% endblock %}

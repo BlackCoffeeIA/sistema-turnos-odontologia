@@ -918,6 +918,135 @@ td small { color: var(--tinta-suave); }
 .paciente-encontrado { margin-top: calc(var(--m) * -1); padding: calc(var(--m) * 1.5) calc(var(--m) * 2); border-radius: var(--radio); background: var(--menta); color: var(--petroleo); font-weight: 700; }
 .paciente-encontrado.no-encontrado { background: var(--error-fondo); color: var(--error); }
 
+
+/* =====================================================================
+   Paneles — base visual compartida (rediseño). Misma familia que la web
+   pública: tarjetas blancas de 18 px, filetes suaves, teal para actuar y
+   para marcar dónde estás. Sobrescribe lo necesario de «Señalética».
+   ===================================================================== */
+.cuerpo-panel { background: var(--fondo); }
+
+/* Barra lateral: legible, el ítem actual en teal */
+.directorio { gap: 2px; }
+.directorio a, .directorio button { min-height: calc(var(--m) * 6); font-size: 1rem; border-radius: 10px; }
+.directorio a[aria-current="page"] { background: var(--teal); color: var(--blanco); }
+.directorio a[aria-current="page"]::after { content: none; }
+.directorio a[aria-current="page"] .icono { color: var(--blanco); }
+.directorio a[aria-current="page"]:hover { background: var(--teal-oscuro); }
+.usuario-actual .iniciales { background: var(--menta); color: var(--teal-oscuro); }
+.panel-barra { border-bottom: 1px solid var(--borde-suave); font-size: 1rem; }
+
+/* Títulos */
+.panel-contenido > h1, .panel-titulo h1, .ficha-persona h1 { font-weight: 750; letter-spacing: -0.03em; }
+.panel-titulo p { font-size: 1.0625rem; }
+.titulo-bloque { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
+
+/* Tarjetas */
+.placa-clara, .tarjeta-panel {
+  background: var(--blanco); border: 1px solid var(--borde-suave); border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(23 55 69 / 0.04), 0 12px 28px -22px rgb(23 55 69 / 0.3);
+  padding: calc(var(--m) * 3);
+}
+.tarjeta-panel { display: grid; gap: calc(var(--m) * 2); align-content: start; min-width: 0; }
+.tarjeta-panel > .titulo-bloque, .tarjeta-panel .bloque-cabeza { margin: 0; }
+.tarjeta-panel .bloque-cabeza { align-items: center; }
+.tarjeta-panel .vacio { padding: calc(var(--m) * 2); border: 1px dashed var(--menta-borde); border-radius: 12px; background: var(--menta-tenue); }
+@media (max-width: 30rem) { .placa-clara, .tarjeta-panel { padding: calc(var(--m) * 2); } }
+.contador {
+  display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; padding: 0 var(--m); margin-left: calc(var(--m) * 0.75);
+  border-radius: 999px; background: var(--menta); color: var(--teal-oscuro);
+  font-size: 0.9375rem; font-weight: 700; vertical-align: 0.15em; font-variant-numeric: tabular-nums;
+}
+.ficha-enlace {
+  display: inline-flex; align-items: center; min-height: calc(var(--m) * 4); padding: 0 calc(var(--m) * 1.5);
+  border-radius: 999px; background: var(--salmon-claro); color: #6E3520; font-weight: 700; font-size: 0.9375rem; text-decoration: none;
+}
+.ficha-enlace:hover { color: #6E3520; text-decoration: underline; }
+
+/* Indicadores (KPI) del admin: cada tarjeta lleva a su detalle */
+.kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--m) * 2); margin: 0; padding: 0; list-style: none; }
+@media (min-width: 62rem) { .kpis { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: calc(var(--m) * 3); } }
+.kpi {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: calc(var(--m) * 1.5) calc(var(--m) * 2);
+  padding: calc(var(--m) * 2.5); background: var(--blanco); border: 1px solid var(--borde-suave); border-radius: 18px;
+  box-shadow: 0 1px 2px rgb(23 55 69 / 0.04), 0 12px 28px -22px rgb(23 55 69 / 0.3);
+  transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease);
+}
+.kpi:hover { border-color: var(--menta-borde); box-shadow: 0 1px 2px rgb(23 55 69 / 0.05), 0 20px 36px -24px rgb(23 55 69 / 0.45); }
+.kpi-icono { display: grid; place-items: center; width: calc(var(--m) * 6); height: calc(var(--m) * 6); border-radius: 14px; background: var(--menta); color: var(--teal); flex: none; }
+.kpi a { display: grid; gap: 2px; color: var(--tinta); text-decoration: none; }
+.kpi a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
+.kpi a:focus-visible { outline: none; }
+.kpi:has(a:focus-visible) { outline: 3px solid var(--petroleo); outline-offset: 3px; }
+.kpi b { font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem); font-weight: 750; letter-spacing: -0.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi a span { color: var(--tinta-suave); font-size: 1rem; font-weight: 500; }
+
+/* Filas con cifra y barras dentro de tarjetas */
+.filas-cifra li:has(.barra) { grid-template-columns: minmax(7rem, 1fr) minmax(4rem, 2fr) 3ch; }
+.filas-cifra .estado { justify-self: start; }
+
+/* Pestañas de rango (Hoy / Semana / Mes) */
+.segmentos { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--fondo); border: 1px solid var(--borde-suave); border-radius: 12px; }
+.segmentos a {
+  display: inline-flex; align-items: center; min-height: calc(var(--m) * 5); padding: 0 calc(var(--m) * 1.75);
+  border-radius: 9px; color: var(--tinta-suave); font-weight: 600; font-size: 0.9375rem; text-decoration: none;
+}
+.segmentos a:hover { color: var(--tinta); background: var(--blanco); }
+.segmentos a[aria-current] { background: var(--teal); color: var(--blanco); }
+
+/* Tarjeta del próximo turno */
+.tarjeta-turno {
+  background: var(--blanco); border: 1px solid var(--borde-suave); border-radius: 18px; overflow: hidden;
+  box-shadow: 0 1px 2px rgb(23 55 69 / 0.04), 0 16px 32px -24px rgb(23 55 69 / 0.35);
+}
+.tarjeta-turno-titulo { padding: calc(var(--m) * 2.5) calc(var(--m) * 3) 0; font-size: 1rem; font-weight: 700; color: var(--teal-oscuro); letter-spacing: 0; }
+.tarjeta-turno-cuerpo { display: grid; gap: calc(var(--m) * 2.5); padding: calc(var(--m) * 2) calc(var(--m) * 3) calc(var(--m) * 3); }
+.tarjeta-turno-fecha {
+  display: grid; justify-items: center; align-content: center; gap: 2px; width: calc(var(--m) * 13);
+  padding: calc(var(--m) * 2) var(--m); border-radius: 14px; background: var(--menta); color: var(--teal-oscuro);
+}
+.tarjeta-turno-fecha span { font-size: 0.9375rem; font-weight: 700; text-transform: capitalize; }
+.tarjeta-turno-fecha b { font-size: 2.75rem; font-weight: 750; line-height: 1; font-variant-numeric: tabular-nums; }
+.tarjeta-turno-datos { display: grid; gap: calc(var(--m) * 0.75); }
+.tarjeta-turno-datos p.hora { color: var(--tinta); }
+.tarjeta-turno-datos .hora { font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.5rem); font-weight: 750; letter-spacing: -0.02em; line-height: 1; font-variant-numeric: tabular-nums; }
+.tarjeta-turno-datos p { color: var(--tinta-suave); }
+.tarjeta-turno-datos strong { color: var(--tinta); }
+.tarjeta-turno-estado { justify-self: start; }
+.tarjeta-turno-acciones {
+  display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--m) * 1.5);
+  padding: calc(var(--m) * 2) calc(var(--m) * 3); background: var(--menta-tenue); border-top: 1px solid var(--borde-suave);
+}
+@media (min-width: 48rem) { .tarjeta-turno-cuerpo { grid-template-columns: auto 1fr auto; align-items: center; } .tarjeta-turno-estado { align-self: start; } }
+
+/* Tablas y listas con filetes suaves */
+.tabla-apilable td small, .tabla-apilable td > a, .tabla-apilable td > strong { white-space: nowrap; }
+.tabla-contenedor { border: 1px solid var(--borde-suave); border-radius: 18px; }
+.tabla-panel { border-radius: 14px; box-shadow: none; }
+thead th { background: var(--fondo); color: var(--tinta-suave); font-size: 0.9375rem; font-weight: 700; }
+th, td { border-bottom: 1px solid var(--borde-suave); }
+.lista-turnos li, .filas-cifra li, .lista-personas > li, .lista-servicios > li, .lista-franjas li, .turnos-mini li { border-top: 1px solid var(--borde-suave); }
+.lista-turnos li:last-child, .filas-cifra li:last-child, .lista-personas > li:last-child, .lista-servicios > li:last-child, .lista-franjas li:last-child { border-bottom: 1px solid var(--borde-suave); }
+.tarjeta-panel .lista-turnos li:first-child, .tarjeta-panel .filas-cifra li:first-child, .tarjeta-panel .turnos-mini li:first-child { border-top: 0; }
+.tarjeta-panel .lista-turnos li:last-child, .tarjeta-panel .filas-cifra li:last-child { border-bottom: 0; }
+.formulario .datos { border-bottom: 1px solid var(--borde-suave); }
+
+/* «Dónde estás» en el calendario y en la reserva: teal, como en la barra lateral */
+.estas-aca { background: var(--teal); color: var(--blanco); }
+.calendario td.hoy .numero { background: var(--teal); color: var(--blanco); box-shadow: none; }
+.calendario-contenedor { border: 1px solid var(--borde-suave); border-radius: 18px; }
+.calendario td { border-top: 1px solid var(--borde-suave); border-left: 1px solid var(--borde-suave); }
+.calendario td:first-child { border-left: 0; }
+.pasos-reserva li.actual::after { background: var(--teal); border-color: var(--teal); color: var(--blanco); }
+
+/* Consultorio propio (Mis datos del profesional) en tarjeta clara */
+.consultorio-propio dt { color: var(--tinta-suave); }
+.consultorio-propio dd { color: var(--tinta); }
+.consultorio-propio .tabla-horario caption { color: var(--tinta); font-size: 1.125rem; }
+.consultorio-propio .tabla-horario th, .consultorio-propio .tabla-horario td,
+.consultorio-propio .tabla-horario tbody tr:last-child th, .consultorio-propio .tabla-horario tbody tr:last-child td { border-bottom: 1px solid var(--borde-suave); }
+.consultorio-propio .dato-chico { font-size: 1rem; }
+
 /* ---------- Errores ---------- */
 .pagina-error { display: grid; gap: calc(var(--m) * 3); justify-items: start; padding-block: calc(var(--m) * 12); }
 .pagina-error p { font-size: 1.25rem; color: var(--tinta-suave); max-width: 40ch; }

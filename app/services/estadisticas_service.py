@@ -83,6 +83,25 @@ def agenda_del_dia(actor, dia=None):
     )
 
 
+RANGOS = {"hoy": "Hoy", "semana": "Próximos 7 días", "mes": "Este mes"}
+
+
+def agenda_rango(actor, rango="hoy"):
+    """Turnos no cancelados de hoy, de los próximos 7 días o de lo que queda del mes."""
+    dia = hoy()
+    if rango == "semana":
+        hasta = dia + timedelta(days=6)
+    elif rango == "mes":
+        hasta = _rango_mes(dia)[1] - timedelta(days=1)
+    else:
+        hasta = dia
+    return (
+        turnos_service.turnos_visibles(actor)
+        .filter(Turno.fecha >= dia, Turno.fecha <= hasta, Turno.estado != "cancelado")
+        .all()
+    )
+
+
 def pendientes_de_confirmar(actor, dias=7, limite=8):
     """Turnos pendientes de los próximos días (para recepción y profesionales)."""
     dia = hoy()

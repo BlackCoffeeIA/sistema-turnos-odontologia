@@ -1,6 +1,6 @@
 {% extends "base_panel.html" %}
 {% from "componentes/iconos.html" import icono %}
-{% from "componentes/turnos.html" import estado as badge, acciones, filas_turnos with context %}
+{% from "componentes/turnos.html" import tabla_turnos, tarjeta_turno with context %}
 {% block titulo_panel %}Mi agenda{% endblock %}
 {% block contenido_panel %}
 <div class="panel-titulo">
@@ -11,55 +11,44 @@
   <a class="boton" href="{{ url_for('turnos.nuevo') }}">{{ icono('mas') }}Nuevo turno</a>
 </div>
 
-{% if proximo %}
-<section class="placa placa-turno" aria-labelledby="titulo-proximo">
-  <h2 class="visualmente-oculto" id="titulo-proximo">Próximo paciente</h2>
-  <div class="placa-turno-cuerpo">
-    <p class="placa-turno-fecha">
-      <span>{{ proximo.fecha|dia_semana }}</span>
-      <b>{{ proximo.fecha.day }}</b>
-      <span>{{ proximo.fecha|nombre_mes }}</span>
-    </p>
-    <div class="placa-turno-datos">
-      <p class="hora">{{ proximo.hora_inicio|hora }} <span aria-hidden="true">–</span><span class="visualmente-oculto"> a </span> {{ proximo.hora_fin|hora }}</p>
-      <p><strong>{{ proximo.cliente.nombre_completo }}</strong> · {{ proximo.servicio.nombre }}</p>
-      <p class="numeros">DNI {{ proximo.cliente_dni }}{% if proximo.cliente.telefono %} · Tel. {{ proximo.cliente.telefono }}{% endif %}</p>
-    </div>
-    <div>{{ badge(proximo.estado) }}</div>
-  </div>
-  <div class="placa-turno-acciones">
-    {{ acciones(proximo, url_for('profesional.dashboard')) }}
-  </div>
-</section>
-{% endif %}
-
 <div class="columnas-panel">
-  <section aria-labelledby="titulo-agenda">
-    <div class="bloque-cabeza">
-      <h2 id="titulo-agenda" class="titulo-bloque">Hoy · {{ agenda|length }} paciente{{ 's' if agenda|length != 1 }}</h2>
-      <a href="{{ url_for('turnos.calendario') }}">Ver mi calendario</a>
-    </div>
-    {% if agenda %}
-      {{ filas_turnos(agenda, url_for('profesional.dashboard'), ver_fecha=False, ver_paciente=True, ver_profesional=False) }}
-    {% else %}
-      <p class="placa-clara vacio">Hoy no tenés pacientes en la agenda.</p>
-    {% endif %}
-  </section>
-
-  <aside class="placa-clara bloque-lateral" aria-labelledby="titulo-consultorio">
-    <h2 id="titulo-consultorio">Tu consultorio</h2>
+  {% if proximo %}
+    {{ tarjeta_turno(proximo, url_for('profesional.dashboard'), 'Próximo paciente', ver_paciente=True) }}
+  {% else %}
+    <section class="tarjeta-panel sin-turnos"><h2 class="titulo-bloque">Sin turnos próximos</h2><p>Cuando te reserven un turno, lo vas a ver acá.</p></section>
+  {% endif %}
+  <aside class="tarjeta-panel bloque-lateral" aria-labelledby="titulo-consultorio">
+    <h2 id="titulo-consultorio" class="titulo-bloque">Tu consultorio</h2>
     <dl class="datos">
-      <div><dt>Atendés</dt><dd>{{ dias }}{% if rango %}<span>{{ rango }}</span>{% endif %}</dd></div>
+      <div><dt>Atendés</dt><dd>{{ dias }}{% if rango_horas %}<span>{{ rango_horas }}</span>{% endif %}</dd></div>
       <div><dt>Por confirmar</dt><dd class="numeros">{{ total_pendientes }} en los próximos 7 días</dd></div>
     </dl>
     <ul class="accesos-lista">
       {% if total_pendientes %}
         <li><a href="{{ url_for('turnos.lista', estado='pendiente') }}">{{ icono('pendiente') }}Turnos por confirmar{{ icono('flecha', 'icono-chico') }}</a></li>
       {% endif %}
+      <li><a href="{{ url_for('turnos.calendario') }}">{{ icono('calendario') }}Mi calendario{{ icono('flecha', 'icono-chico') }}</a></li>
       <li><a href="{{ url_for('auth.perfil') }}">{{ icono('reloj') }}Mi perfil y horarios{{ icono('flecha', 'icono-chico') }}</a></li>
       <li><a href="{{ url_for('turnos.lista', periodo='pasados') }}">{{ icono('lista') }}Turnos anteriores{{ icono('flecha', 'icono-chico') }}</a></li>
     </ul>
   </aside>
 </div>
+
+  <section class="tarjeta-panel" aria-labelledby="titulo-agenda">
+    <div class="bloque-cabeza">
+      <h2 id="titulo-agenda" class="titulo-bloque">Mi agenda <span class="contador">{{ agenda|length }}</span></h2>
+      {# Pestañas reales: cambian el rango en el servidor (funcionan sin JavaScript) #}
+      <nav class="segmentos" aria-label="Rango de la agenda">
+        {% for valor, texto in rangos.items() %}
+          <a href="{{ url_for('profesional.dashboard', rango=valor) }}" {% if rango == valor %}aria-current="true"{% endif %}>{{ texto }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+    {% if agenda %}
+      {{ tabla_turnos(agenda, url_for('profesional.dashboard', rango=rango), ver_fecha=rango != 'hoy', ver_profesional=False, titulo='Mi agenda') }}
+    {% else %}
+      <p class="vacio">No tenés pacientes {{ {'hoy': 'hoy', 'semana': 'en los próximos 7 días', 'mes': 'en lo que queda del mes'}[rango] }}.</p>
+    {% endif %}
+  </section>
 <script src="{{ url_for('static', filename='js/confirmar.js') }}" defer></script>
 {% endblock %}

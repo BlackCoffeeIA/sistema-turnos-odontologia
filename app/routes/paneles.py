@@ -3,7 +3,7 @@
 Cada panel arma su resumen con estadisticas_service; la gestión de servicios y
 horarios está en admin_agenda.py y la de cuentas en usuarios.py.
 """
-from flask import Blueprint, render_template
+from flask import Blueprint, render_template, request
 from flask_login import current_user
 
 from app.models import Turno
@@ -42,7 +42,10 @@ def dashboard_recepcion():
 
 @profesional_bp.route("/", endpoint="dashboard")
 def dashboard_profesional():
-    agenda = estadisticas_service.agenda_del_dia(current_user)
+    rango = request.args.get("rango", "hoy")
+    if rango not in estadisticas_service.RANGOS:
+        rango = "hoy"
+    agenda = estadisticas_service.agenda_rango(current_user, rango)
     proximos = estadisticas_service.proximos(current_user, limite=1)
     cantidad, pendientes = estadisticas_service.pendientes_de_confirmar(current_user)
     profesional = agenda_service.obtener_profesional(current_user.dni)
@@ -50,7 +53,8 @@ def dashboard_profesional():
         "profesional/dashboard.html",
         agenda=agenda, proximo=proximos[0] if proximos else None,
         pendientes=pendientes, total_pendientes=cantidad,
-        dias=agenda_service.resumen_dias(profesional), rango=agenda_service.rango_horario(profesional),
+        dias=agenda_service.resumen_dias(profesional), rango_horas=agenda_service.rango_horario(profesional),
+        rango=rango, rangos=estadisticas_service.RANGOS,
     )
 
 

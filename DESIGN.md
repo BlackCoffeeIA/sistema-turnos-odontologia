@@ -184,7 +184,7 @@ Fuente de verdad: `app/static/css/sonrisa.css` (tokens en `:root`). Este documen
 ## Dos superficies, dos mundos (por ahora)
 
 - **Web pública → «Clínica de barrio luminosa».** Rediseño fijado por el usuario con una maqueta y `REDISENO_UI_UX_SONRISA_DENTAL_CLAUDE.md`; contrato en `app/templates/base.html`. Ver la sección «Web pública» al final.
-- **Paneles privados → «Señalética de clínica»** (todo lo que sigue desde Overview). Se mantiene hasta que el usuario apruebe una base visual compartida para los paneles.
+- **Paneles privados → base compartida con la web pública** (sección «Paneles — base compartida» al final). Lo que sigue desde Overview («Señalética de clínica») documenta el origen: siguen valiendo la grilla de 8 px, los pictogramas, los estados y los componentes de formulario; el salmón «Estás acá» y las placas petróleo de contenido fueron reemplazados.
 - Compartido: paleta, tokens de `:root`, Inter, pictogramas de `componentes/iconos.html`, botones, campos, fichas de duración y estados.
 
 ## Overview
@@ -392,3 +392,16 @@ Fase 5: los paneles de los cuatro roles, el calendario, la gestión de usuarios 
   - Nada de rótulos chicos sobre los títulos.
   - Fotos de personas reales nunca para los profesionales.
   - Las fotos son ilustrativas y están acreditadas en `app/static/images/CREDITOS.md`.
+
+
+## Paneles — base compartida (rediseño)
+
+Los paneles toman el lenguaje de la web pública sin perder la estructura de directorio.
+
+- **Barra lateral:** petróleo, ítems de 48 px y 600 a 1rem. El ítem actual es un bloque teal con texto e ícono blancos y ya no lleva el rótulo salmón.
+- **Tarjetas** (`.tarjeta-panel`, y también `.placa-clara`): blanco, borde `borde-suave` de 1 px, radio de 18 px y sombra muy sutil. Los vacíos van punteados sobre `menta-tenue`. Los contadores son píldoras menta (`.contador`) y «N por confirmar» es una píldora salmón claro (`.ficha-enlace`), el acento ocasional.
+- **KPI del admin** (`.kpis`): 4 tarjetas (2 columnas en móvil) con ícono menta, una cifra de 28 a 36 px en 750 tabular y la etiqueta. Toda la tarjeta enlaza a su detalle. Las cifras salen de `estadisticas_service.resumen_admin()`.
+- **Tablas de turnos** (macro `tabla_turnos()`): se usan en recepción, profesional y admin, siempre a todo el ancho. La cabecera va sobre `fondo` y en el celular las filas se apilan como fichas.
+- **Pestañas de rango** (`.segmentos`): Hoy, Próximos 7 días y Este mes en el panel del profesional. Son enlaces reales (`?rango=`) y el actual va en teal.
+- **Próximo turno** (macro `tarjeta_turno()`): tarjeta blanca con bloque de fecha menta, hora de 28 a 40 px y estado, y franja de acciones en `menta-tenue`.
+- **Ubicación:** el «Estás acá» de la reserva y el «Hoy» del calendario pasan a teal. Para el salmón quedan el estado pendiente y la píldora de pendientes.

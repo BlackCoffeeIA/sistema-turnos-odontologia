@@ -20,7 +20,7 @@ def entrar(client, usuario):
 # ---------- Paneles ----------
 
 @pytest.mark.parametrize("dni, ruta, texto", [
-    ("10000001", "/admin/", "La clínica en cifras"),
+    ("10000001", "/admin/", "Pacientes activos"),
     ("20000001", "/recepcion/", "Buscar paciente"),
     ("30000001", "/profesional/", "Tu consultorio"),
     ("40000001", "/cliente/", "Reservá tu primer turno"),
@@ -257,3 +257,14 @@ def test_lista_filtra_por_dia_y_paciente(client, esc):
     assert "1 turno." in por_dia
     por_paciente = client.get("/turnos/?paciente=40000002").get_data(as_text=True)
     assert "1 turno." in por_paciente and "40000002" in por_paciente
+
+
+def test_agenda_del_profesional_por_rango(client, esc):
+    turno = reservar(esc)  # mañana
+    entrar(client, esc.prof)
+    assert "Mi agenda" in client.get("/profesional/").get_data(as_text=True)
+    semana = client.get("/profesional/?rango=semana").get_data(as_text=True)
+    assert 'aria-current="true">Próximos 7 días' in semana
+    assert turno.cliente.nombre_completo in semana
+    # Un rango inventado vuelve a "Hoy" en vez de fallar.
+    assert 'aria-current="true">Hoy' in client.get("/profesional/?rango=cualquiera").get_data(as_text=True)

@@ -13,7 +13,7 @@
 <div class="columnas-panel">
   <section aria-labelledby="titulo-contacto">
     <h2 id="titulo-contacto" class="titulo-bloque">Contacto</h2>
-    <form method="post" novalidate class="formulario placa-clara">
+    <form method="post" novalidate class="formulario tarjeta-panel">
       {{ form.hidden_tag() }}
       <dl class="datos">
         <div><dt>Nombre</dt><dd>{{ current_user.nombre_completo }}</dd></div>
@@ -30,14 +30,14 @@
   </section>
 
   {% if profesional %}
-  <section class="placa consultorio-propio" aria-labelledby="titulo-consultorio">
+  <section class="tarjeta-panel consultorio-propio" aria-labelledby="titulo-consultorio">
     <h2 id="titulo-consultorio">Tu consultorio</h2>
     <dl>
       <div><dt>Especialidad</dt><dd>{{ profesional.especialidad }}</dd></div>
       <div><dt>Matrícula</dt><dd class="numeros">{{ profesional.matricula_ficticia }}</dd></div>
       {% if profesional.descripcion %}<div><dt>Presentación</dt><dd>{{ profesional.descripcion }}</dd></div>{% endif %}
     </dl>
-    <table class="tabla-horario tabla-horario-placa">
+    <table class="tabla-horario">
       <caption>Horarios de atención</caption>
       <tbody>
         {% for h in profesional.horarios %}
@@ -47,7 +47,7 @@
         {% endfor %}
       </tbody>
     </table>
-    <p class="placa-nota">Los horarios y la especialidad los carga la administración. Si hay que cambiarlos, avisale.</p>
+    <p class="dato-chico">Los horarios y la especialidad los carga la administración. Si hay que cambiarlos, avisale.</p>
   </section>
   {% endif %}
 </div>

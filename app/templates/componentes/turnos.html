@@ -50,3 +50,70 @@
     {% endfor %}
   </ul>
 {% endmacro %}
+
+{# Tabla de turnos de los paneles (se apila como fichas en el celular). Importar "with context". #}
+{% macro tabla_turnos(turnos, volver, ver_fecha=False, ver_paciente=True, ver_profesional=True, titulo='Turnos') %}
+  <div class="tabla-contenedor tabla-panel">
+    <table class="tabla-apilable">
+      <caption class="visualmente-oculto">{{ titulo }}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{{ 'Cuándo' if ver_fecha else 'Hora' }}</th>
+          {% if ver_paciente %}<th scope="col">Paciente</th>{% endif %}
+          <th scope="col">Servicio</th>
+          {% if ver_profesional %}<th scope="col">Profesional</th>{% endif %}
+          <th scope="col">Estado</th><th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in turnos %}
+        <tr>
+          <td data-etiqueta="{{ 'Cuándo' if ver_fecha else 'Hora' }}" class="celda-cuando">
+            <strong>{{ t.hora_inicio|hora }}–{{ t.hora_fin|hora }}</strong>
+            {% if ver_fecha %}<span>{{ t.fecha|fecha_corta }}</span>{% endif %}
+          </td>
+          {% if ver_paciente %}
+          <td data-etiqueta="Paciente">
+            {% if current_user.rol in ('admin', 'recepcion') %}<a href="{{ url_for('usuarios.detalle', dni=t.cliente_dni) }}">{{ t.cliente.nombre_completo }}</a>{% else %}<strong>{{ t.cliente.nombre_completo }}</strong>{% endif %}
+            <small class="numeros">DNI {{ t.cliente_dni }}</small>
+          </td>
+          {% endif %}
+          <td data-etiqueta="Servicio">{{ t.servicio.nombre }}</td>
+          {% if ver_profesional %}<td data-etiqueta="Profesional">{{ t.profesional.usuario.nombre_completo }}</td>{% endif %}
+          <td data-etiqueta="Estado">{{ estado(t.estado) }}</td>
+          <td data-etiqueta="Acciones">{{ acciones(t, volver) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endmacro %}
+
+{# Tarjeta del próximo turno (paciente y profesional). Importar "with context". #}
+{% macro tarjeta_turno(t, volver, titulo, ver_paciente=False) %}
+  <section class="tarjeta-turno" aria-labelledby="titulo-proximo">
+    <h2 class="tarjeta-turno-titulo" id="titulo-proximo">{{ titulo }}</h2>
+    <div class="tarjeta-turno-cuerpo">
+      <p class="tarjeta-turno-fecha">
+        <span>{{ t.fecha|dia_semana }}</span>
+        <b>{{ t.fecha.day }}</b>
+        <span>{{ t.fecha|nombre_mes }}</span>
+      </p>
+      <div class="tarjeta-turno-datos">
+        <p class="hora">{{ t.hora_inicio|hora }} <span aria-hidden="true">–</span><span class="visualmente-oculto"> a </span> {{ t.hora_fin|hora }}</p>
+        {% if ver_paciente %}
+          <p><strong>{{ t.cliente.nombre_completo }}</strong> · {{ t.servicio.nombre }}</p>
+          <p class="numeros">DNI {{ t.cliente_dni }}{% if t.cliente.telefono %} · Tel. {{ t.cliente.telefono }}{% endif %}</p>
+        {% else %}
+          <p><strong>{{ t.servicio.nombre }}</strong> con {{ t.profesional.usuario.nombre_completo }}</p>
+          <p>{{ t.profesional.especialidad }}</p>
+        {% endif %}
+      </div>
+      <div class="tarjeta-turno-estado">{{ estado(t.estado) }}</div>
+    </div>
+    <div class="tarjeta-turno-acciones">
+      {{ acciones(t, volver) }}
+      {% if t.estado == 'pendiente' and not ver_paciente %}<span class="dato-chico">La clínica todavía tiene que confirmarlo.</span>{% endif %}
+    </div>
+  </section>
+{% endmacro %}
