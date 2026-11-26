@@ -1,5 +1,5 @@
 """Inicio de sesión, registro de clientes, cierre de sesión, contraseña y datos propios."""
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from app.forms.auth import CambiarPasswordForm, LoginForm, RegistroForm
@@ -19,11 +19,21 @@ def login():
 
     form = LoginForm()
     if form.validate_on_submit():
+        limitador = current_app.extensions["limitador_login"]
+        ip = request.remote_addr or "?"
+        espera = limitador.segundos_de_bloqueo(ip, form.dni.data)
+        if espera:
+            # Ni siquiera se compara la contraseña: así no se puede seguir probando.
+            minutos = max(1, round(espera / 60))
+            flash(f"Demasiados intentos fallidos. Probá de nuevo en {minutos} minuto{'s' if minutos != 1 else ''}.", "error")
+            return render_template("auth/login.html", form=form), 429
         try:
             usuario = usuarios_service.autenticar(form.dni.data, form.password.data)
         except ErrorNegocio as error:
+            limitador.registrar_fallo(ip, form.dni.data)
             flash(str(error), "error")
         else:
+            limitador.limpiar(ip, form.dni.data)
             login_user(usuario, remember=form.recordarme.data)
             if usuario.debe_cambiar_password:
                 flash("Por seguridad, elegí una contraseña nueva antes de continuar.", "aviso")

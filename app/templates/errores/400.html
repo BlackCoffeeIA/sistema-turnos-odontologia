@@ -1,0 +1,11 @@
+{% extends "base_publico.html" %}
+{% from "componentes/iconos.html" import icono %}
+{% block titulo %}No se pudo enviar el formulario · Sonrisa Dental{% endblock %}
+{% block contenido %}
+<section class="contenedor pagina-error">
+  <span class="pictograma">{{ icono('aviso') }}</span>
+  <h1>No pudimos procesar el formulario</h1>
+  <p>Puede que la página haya estado abierta mucho tiempo. Volvé atrás, recargala e intentá de nuevo.</p>
+  <a class="boton" href="{{ url_for('publico.index') }}">{{ icono('inicio') }}Ir al inicio</a>
+</section>
+{% endblock %}

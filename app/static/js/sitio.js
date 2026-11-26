@@ -64,3 +64,8 @@ document.querySelectorAll("[data-menu]").forEach((boton) => {
     }
   });
 });
+
+// Selects que aplican el filtro al cambiar (reemplaza a onchange="", que la CSP bloquea).
+document.querySelectorAll("select[data-autoenviar]").forEach((select) => {
+  select.addEventListener("change", () => select.form.requestSubmit());
+});

@@ -730,7 +730,8 @@ td small { color: var(--tinta-suave); }
 .filas-cifra .estado { justify-self: start; }
 .cifra { font-size: 1.5rem; font-weight: 800; line-height: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .barra { display: block; height: var(--m); border-radius: var(--m); background: var(--menta); overflow: hidden; }
-.barra i { display: block; height: 100%; border-radius: var(--m); background: var(--teal); }
+.barra { width: 100%; }
+.barra rect { fill: var(--teal); }
 
 /* En la columna ancha del panel las acciones bajan a su propia línea, para que el nombre no se parta */
 @media (min-width: 48rem) {

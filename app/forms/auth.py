@@ -1,14 +1,28 @@
 """Formularios de autenticación. Flask-WTF agrega el token CSRF a cada uno."""
 from flask_wtf import FlaskForm
 from wtforms import BooleanField, EmailField, PasswordField, StringField, TelField
-from wtforms.validators import DataRequired, EqualTo, Length, Optional, Regexp
+from flask_login import current_user
+from wtforms.validators import DataRequired, EqualTo, Length, Optional, Regexp, ValidationError
 
 from app.utils.validadores import (
-    DNI_PATRON, EMAIL_PATRON, NOMBRE_PATRON, PASSWORD_MIN, TELEFONO_PATRON,
-    limpiar, normalizar_dni,
+    DNI_PATRON, EMAIL_PATRON, NOMBRE_PATRON, PASSWORD_MAX, TELEFONO_PATRON,
+    limpiar, normalizar_dni, problema_password,
 )
 
 MSJ_DNI = "El DNI debe tener 7 u 8 dígitos."
+
+
+class PasswordRobusta:
+    """Muestra junto al campo el mismo motivo que rechazaría el servicio."""
+
+    def __call__(self, form, field):
+        if "dni" in form:
+            dni = form.dni.data
+        else:
+            dni = current_user.dni if current_user.is_authenticated else None
+        problema = problema_password(field.data, dni)
+        if problema:
+            raise ValidationError(problema)
 
 
 class LoginForm(FlaskForm):
@@ -63,7 +77,8 @@ class RegistroForm(FlaskForm):
         "Contraseña",
         validators=[
             DataRequired("Elegí una contraseña."),
-            Length(PASSWORD_MIN, 128, message=f"Mínimo {PASSWORD_MIN} caracteres."),
+            Length(max=PASSWORD_MAX, message=f"Máximo {PASSWORD_MAX} caracteres."),
+            PasswordRobusta(),
         ],
     )
     confirmar = PasswordField(
@@ -78,7 +93,8 @@ class CambiarPasswordForm(FlaskForm):
         "Contraseña nueva",
         validators=[
             DataRequired("Elegí una contraseña nueva."),
-            Length(PASSWORD_MIN, 128, message=f"Mínimo {PASSWORD_MIN} caracteres."),
+            Length(max=PASSWORD_MAX, message=f"Máximo {PASSWORD_MAX} caracteres."),
+            PasswordRobusta(),
         ],
     )
     confirmar = PasswordField(

@@ -3,6 +3,8 @@
 {% from "componentes/turnos.html" import estado as badge, tabla_turnos with context %}
 {% block titulo_panel %}Panel de administración{% endblock %}
 {% block contenido_panel %}
+{# Barra proporcional en SVG: el ancho va como atributo y no como style="" (la CSP bloquea estilos inline). #}
+{% macro barra(valor, total) %}<svg class="barra" aria-hidden="true" focusable="false"><rect width="{{ (valor / total * 100)|round(1) if total else 0 }}%" height="100%" rx="4"/></svg>{% endmacro %}
 {% set mes = resumen.mes|nombre_mes %}
 <div class="panel-titulo">
   <div>
@@ -66,7 +68,7 @@
       {% for estado, cantidad in resumen.por_estado %}
         <li>
           {{ badge(estado) }}
-          <span class="barra" aria-hidden="true"><i style="width: {{ (cantidad / total_estados * 100)|round(0) if total_estados else 0 }}%"></i></span>
+          {{ barra(cantidad, total_estados) }}
           <span class="cifra">{{ cantidad }}</span>
         </li>
       {% endfor %}
@@ -81,7 +83,7 @@
     {% for profesional, cantidad in resumen.por_profesional %}
       <li>
         <span class="quien"><strong>{{ profesional.usuario.nombre_completo }}</strong><span>{{ profesional.especialidad }}</span></span>
-        <span class="barra" aria-hidden="true"><i style="width: {{ (cantidad / maximo * 100)|round(0) if maximo else 0 }}%"></i></span>
+        {{ barra(cantidad, maximo) }}
         <span class="cifra">{{ cantidad }}</span>
       </li>
     {% else %}

@@ -23,7 +23,7 @@
   <form method="get" class="filtros">
     <input type="hidden" name="mes" value="{{ primero.strftime('%Y-%m') }}">
     <label>Profesional
-      <select name="profesional" onchange="this.form.requestSubmit()">
+      <select name="profesional" data-autoenviar>
         <option value="">Todos</option>
         {% for p in profesionales %}<option value="{{ p.dni }}" {{ 'selected' if profesional == p.dni }}>{{ p.usuario.nombre_completo }}</option>{% endfor %}
       </select>

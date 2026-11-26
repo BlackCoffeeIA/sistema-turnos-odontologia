@@ -2,9 +2,12 @@
 from flask import Flask, redirect, render_template, request, url_for
 from flask_login import current_user
 
-from config import CLAVE_INSEGURA, Config
+from flask_wtf.csrf import CSRFError
+
+from config import CLAVES_DE_EJEMPLO, Config
 from app.extensions import csrf, db, login_manager
 from app.utils.decoradores import url_dashboard
+from app.utils.seguridad import LimitadorIntentos, agregar_cabeceras
 
 # Rutas accesibles mientras el usuario tiene una contraseña temporal.
 _PERMITIDAS_CON_PASSWORD_TEMPORAL = {"auth.cambiar_password", "auth.logout", "static"}
@@ -14,8 +17,21 @@ def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
 
-    if app.config["SECRET_KEY"] == CLAVE_INSEGURA and not app.testing:
-        app.logger.warning("SECRET_KEY no configurada: definila en el archivo .env.")
+    clave = app.config.get("SECRET_KEY") or ""
+    if not app.testing and (clave in CLAVES_DE_EJEMPLO or len(clave) < 32):
+        if not app.debug:
+            # Con una clave conocida cualquiera podría falsificar sesiones: no se arranca.
+            raise RuntimeError(
+                "SECRET_KEY insegura. Generá una con "
+                "python -c \"import secrets; print(secrets.token_hex(32))\" y ponela en .env."
+            )
+        app.logger.warning("SECRET_KEY de ejemplo: sirve solo en modo desarrollo. Definila en .env.")
+
+    app.extensions["limitador_login"] = LimitadorIntentos(
+        max_por_dni=app.config["LOGIN_MAX_POR_DNI"],
+        max_por_ip=app.config["LOGIN_MAX_POR_IP"],
+        ventana_segundos=app.config["LOGIN_VENTANA_SEGUNDOS"],
+    )
 
     db.init_app(app)
     csrf.init_app(app)
@@ -59,6 +75,24 @@ def create_app(config_class=Config):
         ):
             return redirect(url_for("auth.cambiar_password"))
         return None
+
+    @app.after_request
+    def cabeceras_de_seguridad(respuesta):
+        return agregar_cabeceras(respuesta, https=app.config["USAR_HTTPS"])
+
+    @app.errorhandler(CSRFError)
+    def csrf_invalido(_error):
+        # Formulario vencido o enviado desde otro sitio: no se procesa.
+        return render_template("errores/400.html"), 400
+
+    @app.errorhandler(413)
+    def demasiado_grande(_error):
+        return render_template("errores/400.html"), 413
+
+    @app.errorhandler(500)
+    def error_interno(_error):
+        db.session.rollback()
+        return render_template("errores/500.html"), 500
 
     @app.errorhandler(403)
     def prohibido(_error):

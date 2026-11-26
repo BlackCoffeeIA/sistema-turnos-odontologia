@@ -1,0 +1,10 @@
+{# No hereda la barra pública: si falló la base de datos, esta página igual tiene que poder mostrarse. #}
+{% extends "base.html" %}
+{% block titulo %}Error del servidor · Sonrisa Dental{% endblock %}
+{% block cuerpo %}
+<main id="contenido" class="contenedor pagina-error">
+  <h1>Algo salió mal</h1>
+  <p>Tuvimos un problema al procesar tu pedido. Probá de nuevo en unos minutos.</p>
+  <a class="boton" href="/">Ir al inicio</a>
+</main>
+{% endblock %}

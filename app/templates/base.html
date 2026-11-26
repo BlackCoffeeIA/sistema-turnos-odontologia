@@ -9,7 +9,7 @@
   <link rel="preload" href="{{ url_for('static', filename='fonts/inter-latin.woff2') }}" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/sonrisa.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='images/icono.svg') }}" type="image/svg+xml">
-  <script>document.documentElement.classList.add("js");</script>
+  <script src="{{ url_for('static', filename='js/temprano.js') }}"></script>
 </head>
 <body class="{% block clase_body %}{% endblock %}">
 <!--

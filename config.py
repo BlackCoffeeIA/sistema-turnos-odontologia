@@ -7,6 +7,12 @@ BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
 CLAVE_INSEGURA = "dev-clave-insegura"
+# Valores de ejemplo que nunca deben usarse fuera del modo desarrollo.
+CLAVES_DE_EJEMPLO = {CLAVE_INSEGURA, "cambiar-esta-clave", ""}
+
+
+def _activado(nombre):
+    return os.environ.get(nombre, "").strip().lower() in ("1", "true", "si", "sí", "yes")
 
 
 class Config:
@@ -27,6 +33,18 @@ class Config:
     SESSION_COOKIE_SAMESITE = "Lax"
     REMEMBER_COOKIE_HTTPONLY = True
     REMEMBER_COOKIE_SAMESITE = "Lax"
+    # Con HTTPS (USAR_HTTPS=1 en .env) las cookies solo viajan cifradas y se envía HSTS.
+    USAR_HTTPS = _activado("USAR_HTTPS")
+    SESSION_COOKIE_SECURE = USAR_HTTPS
+    REMEMBER_COOKIE_SECURE = USAR_HTTPS
+
+    # La app no recibe archivos: ninguna petición necesita más de 1 MB.
+    MAX_CONTENT_LENGTH = 1024 * 1024
+
+    # Límite de logins fallidos (ver app/utils/seguridad.py).
+    LOGIN_MAX_POR_DNI = 5
+    LOGIN_MAX_POR_IP = 20
+    LOGIN_VENTANA_SEGUNDOS = 15 * 60
 
 
 class TestConfig(Config):

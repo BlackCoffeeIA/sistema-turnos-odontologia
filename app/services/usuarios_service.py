@@ -8,7 +8,7 @@ from app.extensions import db
 from app.models import ESTADOS_ACTIVOS, ROLES, Profesional, Turno, Usuario
 from app.services.errores import ErrorNegocio, ErrorPermiso, NoEncontrado
 from app.utils.fechas import hoy
-from app.utils.validadores import PASSWORD_MIN, dni_valido, email_valido, normalizar_dni
+from app.utils.validadores import dni_valido, email_valido, normalizar_dni, problema_password
 
 # Sin caracteres que se confunden al dictarlos (0/O, 1/l/I).
 _ALFABETO_TEMPORAL = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -44,8 +44,8 @@ def _nuevo_usuario(*, dni, nombre, apellido, email, telefono, rol, password=None
     temporal = None
     if password is None:
         temporal = password = generar_password_temporal()
-    elif len(password) < PASSWORD_MIN:
-        raise ErrorNegocio(f"La contraseña debe tener al menos {PASSWORD_MIN} caracteres.")
+    elif (problema := problema_password(password, dni)) is not None:
+        raise ErrorNegocio(problema)
 
     usuario = Usuario(
         dni=dni,
@@ -105,10 +105,30 @@ def crear_profesional(*, especialidad, matricula_ficticia, descripcion=None,
     return usuario, temporal
 
 
+_hash_de_relleno = {}
+
+
+def _comparar_con_relleno(password):
+    """Calcula un hash aunque el DNI no exista, para que la respuesta tarde lo mismo.
+
+    Si no, midiendo el tiempo se podría averiguar qué DNI tienen cuenta.
+    """
+    from flask import current_app
+    from werkzeug.security import check_password_hash, generate_password_hash
+
+    metodo = current_app.config.get("PASSWORD_HASH_METHOD", "scrypt")
+    if metodo not in _hash_de_relleno:
+        _hash_de_relleno[metodo] = generate_password_hash(secrets.token_hex(16), method=metodo)
+    check_password_hash(_hash_de_relleno[metodo], password)
+
+
 def autenticar(dni, password):
     """Devuelve el usuario si el DNI y la contraseña son correctos y la cuenta está activa."""
     usuario = buscar_por_dni(dni)
-    if usuario is None or not usuario.check_password(password or ""):
+    if usuario is None:
+        _comparar_con_relleno(password or "")
+        raise ErrorNegocio("DNI o contraseña incorrectos.")
+    if not usuario.check_password(password or ""):
         raise ErrorNegocio("DNI o contraseña incorrectos.")
     if not usuario.activo:
         raise ErrorNegocio("Tu cuenta está desactivada. Comunicate con la clínica.")
@@ -118,8 +138,8 @@ def autenticar(dni, password):
 def cambiar_password(usuario, actual, nueva):
     if not usuario.check_password(actual):
         raise ErrorNegocio("La contraseña actual no es correcta.")
-    if len(nueva) < PASSWORD_MIN:
-        raise ErrorNegocio(f"La contraseña nueva debe tener al menos {PASSWORD_MIN} caracteres.")
+    if (problema := problema_password(nueva, usuario.dni)) is not None:
+        raise ErrorNegocio(problema)
     if actual == nueva:
         raise ErrorNegocio("La contraseña nueva debe ser distinta de la actual.")
     usuario.set_password(nueva)
