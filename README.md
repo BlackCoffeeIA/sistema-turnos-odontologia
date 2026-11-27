@@ -1,61 +1,110 @@
 # Clínica Sonrisa Dental
 
-Sistema web de gestión para una clínica odontológica ficticia. Trabajo práctico escolar.
+**Español** · [English](README.en.md)
 
-- **Web pública:** servicios, profesionales, contacto, registro e inicio de sesión.
-- **Sistema privado:** gestión de turnos, usuarios y servicios para cuatro roles: administrador, recepción, profesional y cliente.
+Sistema web para una clínica odontológica: una web pública donde los pacientes conocen la clínica y reservan turnos online, y un sistema privado con un panel distinto para cada rol (administración, recepción, profesionales y pacientes).
 
-> Estado: **Fase 6 completa** (seguridad reforzada, pruebas de ataque, revisión de accesibilidad y responsive). Todas las pantallas por rol funcionan con datos reales. Siguiente: Fase 7, README de portafolio (español e inglés), capturas, GIF de demostración y publicación en GitHub.
+Hecho con **Python, Flask y MySQL**, sin frameworks de frontend: HTML, CSS y JavaScript propios.
 
-## Stack
+![Demostración: un paciente elige profesional, inicia sesión y reserva un turno](docs/capturas/demo-reserva.gif)
 
-Python 3 · Flask · Flask-SQLAlchemy · Flask-Login · Flask-WTF (CSRF) · PyMySQL · MySQL/MariaDB · HTML, CSS y JavaScript vanilla con plantillas Jinja2.
+> La clínica, las personas y los datos son ficticios. Es un trabajo práctico de la carrera de Python, desarrollado como proyecto de portafolio.
 
-## Documentación
+## Qué resuelve
 
-- [Sistema visual](docs/diseno.md) (resumen) · [DESIGN.md](DESIGN.md) (detalle) · [PRODUCT.md](PRODUCT.md) (producto)
-- [Planificación (Fase 1)](docs/fase1.md)
-- [Diagrama entidad-relación](docs/er.md)
-- [Matriz de permisos](docs/permisos.md)
-- [Seguridad: ataques considerados y pruebas](docs/seguridad.md)
-- [Esquema SQL](docs/schema.sql)
+- **Reservas sin superposiciones:** el formulario solo ofrece horarios realmente libres, y el servidor vuelve a validar todo al guardar. Aunque dos personas reserven el mismo horario a la vez, solo una lo consigue (transacción con bloqueo de filas en MySQL).
+- **Cuatro roles con permisos reales:** cada rol ve solo lo suyo, y se valida en el servidor, no ocultando botones.
+- **Ciclo completo del turno:** pendiente → confirmado → atendido, o cancelado. Se puede reprogramar y cancelar online.
+- **Seguridad:** protección contra inyección SQL, XSS, CSRF, fuerza bruta y acceso a datos ajenos, con pruebas automáticas que intentan cada ataque ([detalle](docs/seguridad.md)).
+- **Accesible y responsive:** contraste AA, navegación con teclado y diseño revisado de 360 a 1440 px.
 
-## Instalación y ejecución
+## Capturas
 
-Requisitos: Python 3.11 o superior, XAMPP (MySQL/MariaDB) y Git.
+| Web pública | Panel de administración |
+|---|---|
+| ![Inicio de la web pública](docs/capturas/web-publica.webp) | ![Panel de administración con indicadores y turnos del día](docs/capturas/panel-admin.webp) |
+| **Recepción** | **Profesional** |
+| ![Panel de recepción con buscador de pacientes](docs/capturas/panel-recepcion.webp) | ![Agenda semanal del profesional](docs/capturas/panel-profesional.webp) |
+| **Paciente** | **Reserva de turno** |
+| ![Panel del paciente con su próximo turno](docs/capturas/panel-paciente.webp) | ![Formulario de reserva con horarios disponibles](docs/capturas/reserva.webp) |
+| **Calendario mensual** | **En el celular** |
+| ![Calendario mensual de turnos](docs/capturas/calendario.webp) | <img src="docs/capturas/movil-inicio.webp" alt="Web pública en un celular" width="220"> <img src="docs/capturas/movil-login.webp" alt="Inicio de sesión en un celular" width="220"> |
+
+[Ver la web pública completa](docs/capturas/web-publica-completa.webp)
+
+## Qué puede hacer cada rol
+
+| Rol | Pantallas |
+|---|---|
+| **Administración** | Tablero con cifras y estadísticas del mes, agenda del día, usuarios (alta de cualquier rol, edición, activar o desactivar, restablecer contraseña), servicios, horarios de cada profesional, calendario y todos los turnos. |
+| **Recepción** | Buscador de pacientes por nombre o DNI, agenda del día de toda la clínica, turnos por confirmar, alta de pacientes con contraseña temporal, calendario. |
+| **Profesional** | Próximo paciente, agenda de hoy, de la semana o del mes con «Confirmar» y «Marcar atendido», su calendario, su perfil y horarios. |
+| **Paciente** | Próximo turno, reservar, reprogramar o cancelar, historial, calendario propio y sus datos de contacto. |
+
+La matriz completa está en [docs/permisos.md](docs/permisos.md).
+
+## Tecnologías utilizadas
+
+| Herramienta | Para qué se usa |
+|---|---|
+| **Python 3 + Flask** | Servidor web, rutas y plantillas. Organizado con *app factory* y un *blueprint* por área. |
+| **Flask-SQLAlchemy** | Modelos y consultas a la base, siempre parametrizadas. |
+| **MySQL / MariaDB** (XAMPP) + **PyMySQL** | Base de datos relacional, con transacciones y `SELECT … FOR UPDATE` para evitar turnos duplicados. |
+| **Flask-Login** | Sesiones e inicio de sesión por DNI. |
+| **Flask-WTF / WTForms** | Formularios con validación y token CSRF. |
+| **Jinja2** | Plantillas HTML con escape automático y macros reutilizables. |
+| **HTML, CSS y JavaScript vanilla** | Interfaz propia, sin frameworks: tokens de diseño, *container queries*, íconos SVG propios y fuente Inter autoalojada. |
+| **pytest** | 155 pruebas automáticas: reglas de turnos, permisos de cada rol, pantallas y ataques. |
+| **python-dotenv** | Configuración y secretos en un archivo `.env` que no se sube al repositorio. |
+| **Mermaid** | Diagramas entidad-relación y de estados en la documentación. |
+
+## Instalación
+
+Requisitos: Python 3.11 o superior, XAMPP (MySQL/MariaDB) y Git. Los comandos son para PowerShell en Windows.
 
 ```powershell
-# 1. Iniciar MySQL desde el panel de control de XAMPP
+# 1. Descargar el proyecto
+git clone https://github.com/USUARIO_GITHUB/clinica-sonrisa-dental.git
+cd clinica-sonrisa-dental
 
-# 2. Crear la base de datos
+# 2. Iniciar MySQL desde el panel de control de XAMPP y crear la base
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE sonrisa_dental CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-# 3. Crear el entorno virtual e instalar dependencias
-cd odontologia
+# 3. Entorno virtual y dependencias
 python -m venv venv
 .\venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 4. Configurar variables de entorno
+# 4. Configuración: copiar el ejemplo y poner una SECRET_KEY propia
 copy .env.example .env
-#    Editar .env y poner una SECRET_KEY propia (sin ella, la app solo arranca en modo --debug):
-python -c "import secrets; print(secrets.token_hex(32))"
+python -c "import secrets; print(secrets.token_hex(32))"   # pegar el resultado en SECRET_KEY
 
-# 5. Crear las tablas y cargar datos ficticios
+# 5. Crear las tablas y cargar los datos de ejemplo
 flask --app run init-db
 flask --app run seed
 
-# 6. Ejecutar
+# 6. Ejecutar y abrir http://127.0.0.1:5000
 flask --app run run --debug
-#    Abrir http://127.0.0.1:5000
-#    (si el puerto 5000 está ocupado: flask --app run run --debug --port 5001)
 ```
 
-Alternativa al paso 5 para crear solo las tablas:
+Sin una `SECRET_KEY` propia la aplicación solo arranca en modo `--debug`. Si el puerto 5000 está ocupado, agregá `--port 5001`.
 
-```powershell
-Get-Content docs\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root sonrisa_dental
-```
+### Usuarios de prueba
+
+Los crea `flask --app run seed`. Contraseña de todas las cuentas: **`Sonrisa2026`**.
+
+| Rol | DNI | Nombre |
+|---|---|---|
+| Administración | 10000001 | Ana Ferreyra |
+| Recepción | 20000001 | Lucía Benítez |
+| Profesional (Odontología general) | 30000001 | Valeria Medina |
+| Profesional (Ortodoncia) | 30000002 | Diego Paredes |
+| Profesional (Endodoncia) | 30000003 | Carla Ibarra |
+| Paciente | 40000001 | Martín Gómez |
+| Paciente | 40000002 | Sofía Rinaldi |
+| Paciente | 40000003 | Tomás Acosta |
+
+Para mostrar el proyecto paso a paso, seguí el [guion de demostración](docs/demo.md).
 
 ### Comandos útiles
 
@@ -65,11 +114,9 @@ Get-Content docs\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root sonrisa_denta
 | `flask --app run init-db --reset` | Borra **todas** las tablas y las vuelve a crear (pide confirmación). |
 | `flask --app run seed` | Carga los datos de ejemplo. Solo funciona con la base vacía. |
 | `flask --app run crear-admin` | Crea un administrador nuevo (pregunta los datos). |
-| `python -m pytest` | Ejecuta las 152 pruebas automáticas (usan SQLite en memoria, no tocan MySQL). |
+| `python -m pytest` | Corre las pruebas (usan SQLite en memoria, no tocan MySQL). |
 
-### Prueba de reservas simultáneas contra MySQL
-
-SQLite no soporta bloqueos de fila, así que la prueba de concurrencia necesita MySQL real y una base **de prueba** (se borra y se recrea en cada ejecución):
+La prueba de reservas simultáneas necesita MySQL real y una base **de prueba**, que se borra en cada ejecución:
 
 ```powershell
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE IF NOT EXISTS sonrisa_dental_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -77,52 +124,50 @@ $env:MYSQL_TEST_URL = "mysql+pymysql://root:@localhost:3306/sonrisa_dental_test?
 python -m pytest tests/test_concurrencia_mysql.py -v
 ```
 
-## Usuarios de prueba
+## Cómo funcionan los turnos
 
-Todos los datos son ficticios. Contraseña de todas las cuentas: **`Sonrisa2026`**
+- Bloques de 30 minutos dentro de las franjas semanales de cada profesional. Los servicios duran 30, 60 o 90 minutos.
+- El formulario pide los horarios libres a `GET /api/disponibilidad`, y el servidor revalida todo al guardar.
+- No se superponen turnos de un mismo profesional ni de un mismo paciente: la reserva bloquea las filas involucradas hasta terminar (explicado en [docs/fase1.md](docs/fase1.md)).
+- Cancelar libera el horario. Reprogramar conserva el mismo turno y lo vuelve a «pendiente».
 
-| Rol | DNI | Nombre |
-|---|---|---|
-| Administrador | 10000001 | Ana Ferreyra |
-| Atención al cliente | 20000001 | Lucía Benítez |
-| Profesional (Odontología general) | 30000001 | Valeria Medina |
-| Profesional (Ortodoncia) | 30000002 | Diego Paredes |
-| Profesional (Endodoncia) | 30000003 | Carla Ibarra |
-| Paciente | 40000001 | Martín Gómez |
-| Paciente | 40000002 | Sofía Rinaldi |
-| Paciente | 40000003 | Tomás Acosta |
+## Seguridad
 
-## Qué puede hacer cada rol
+- Contraseñas con hash scrypt. Política de contraseñas: letras y números, que no sean comunes ni contengan el DNI.
+- Consultas parametrizadas, escape automático en las plantillas y una política de contenido (CSP) que solo ejecuta scripts propios.
+- Token CSRF en todos los formularios; cerrar sesión también es por POST.
+- Permisos por rol y verificación de pertenencia en el servidor (403 al intentar ver o tocar algo ajeno).
+- Límite de intentos de inicio de sesión y respuesta de igual duración exista o no el DNI.
+- Cabeceras contra clickjacking, cookies `HttpOnly` (y `Secure` con HTTPS) y `SECRET_KEY` obligatoria fuera de desarrollo.
+- `pip-audit` sin vulnerabilidades conocidas en las dependencias.
 
-| Rol | Pantallas |
-|---|---|
-| **Administración** | Tablero con cifras de la clínica y estadísticas del mes, agenda del día, usuarios (alta de cualquier rol, edición, desactivación, restablecer contraseña), servicios, horarios, calendario y turnos de todos. |
-| **Atención al cliente** | Buscador de pacientes por nombre o DNI, agenda del día de toda la clínica, turnos por confirmar, registro de pacientes con contraseña temporal, edición de sus datos de contacto, calendario. |
-| **Profesional** | Próximo paciente, agenda del día con «Confirmar» y «Marcar atendido», su calendario, su perfil y horarios. Al dar un turno ve el nombre del paciente con solo escribir su DNI exacto. |
-| **Paciente** | Próximo turno, reservar, reprogramar o cancelar, historial, calendario propio y sus datos de contacto. |
+Cada ataque, su defensa y la prueba que lo verifica: [docs/seguridad.md](docs/seguridad.md).
 
-Ver la matriz completa en [docs/permisos.md](docs/permisos.md).
+## Estructura
 
-## Sistema de turnos
+```text
+app/
+  models/      una clase por tabla (usuarios, profesionales, horarios, servicios, turnos)
+  services/    reglas del negocio: turnos, agenda, usuarios, estadísticas, calendario
+  routes/      blueprints: web pública, autenticación, turnos, usuarios y un panel por rol
+  forms/       formularios con validación
+  templates/   plantillas Jinja2 y componentes reutilizables
+  static/      CSS, JavaScript, fuente e imágenes
+  utils/       fechas, validadores, permisos y seguridad
+docs/          planificación, diagrama ER, permisos, seguridad, diseño y capturas
+tests/         pruebas automáticas con pytest
+```
 
-- Turnos en bloques de 30 minutos dentro de las franjas semanales de cada profesional. Los servicios duran 30, 60 o 90 minutos.
-- El formulario de reserva solo ofrece horarios realmente libres (`GET /api/disponibilidad`), y el servidor vuelve a validar todo al guardar.
-- Sin superposiciones por profesional ni por paciente, incluso con reservas simultáneas (transacción + `SELECT … FOR UPDATE`).
-- Estados: pendiente → confirmado → atendido, o cancelado. Cancelar libera el horario; reprogramar conserva el mismo turno y lo vuelve a pendiente.
-- El `seed` carga 8 turnos de ejemplo con fechas relativas al día en que se ejecuta.
+## Documentación
 
-## Seguridad implementada
+- [Planificación y decisiones](docs/fase1.md)
+- [Diagrama entidad-relación](docs/er.md) · [Esquema SQL](docs/schema.sql)
+- [Matriz de permisos y estados del turno](docs/permisos.md)
+- [Seguridad](docs/seguridad.md)
+- [Sistema visual](docs/diseno.md) · [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md)
+- [Guion de demostración](docs/demo.md)
+- [Créditos de imágenes y tipografía](app/static/images/CREDITOS.md)
 
-- Contraseñas guardadas con hash (scrypt, de Werkzeug), nunca en texto plano.
-- Token CSRF en todos los formularios que modifican datos (Flask-WTF). El cierre de sesión también es por POST.
-- Permisos validados en el servidor: un rol que entra a una página ajena recibe **403**, aunque escriba la URL a mano.
-- Las cuentas desactivadas no pueden iniciar sesión, y si estaban con la sesión abierta, se les corta.
-- Las contraseñas temporales obligan a elegir una nueva antes de usar el sistema.
-- Después del login solo se redirige a direcciones internas, nunca a sitios externos.
-- Consultas siempre parametrizadas (SQLAlchemy): la inyección SQL no tiene efecto.
-- Política de contenido (CSP) estricta: solo se ejecutan scripts propios; nada inline.
-- Límite de intentos de login (5 por DNI e IP, 20 por IP, durante 15 minutos).
-- Contraseñas con letras y números, que no sean comunes ni contengan el DNI.
-- Cabeceras contra clickjacking y filtrado de URLs; cookies `HttpOnly` (y `Secure` con HTTPS).
-- La app no arranca fuera del modo desarrollo sin una `SECRET_KEY` propia.
-- Detalle de cada ataque, su defensa y la prueba que lo verifica: [docs/seguridad.md](docs/seguridad.md).
+## Licencia
+
+[MIT](LICENSE). Las fotos de Unsplash tienen su propia licencia; ver [créditos](app/static/images/CREDITOS.md).

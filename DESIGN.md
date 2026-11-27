@@ -183,7 +183,7 @@ Fuente de verdad: `app/static/css/sonrisa.css` (tokens en `:root`). Este documen
 
 ## Dos superficies, dos mundos (por ahora)
 
-- **Web pública → «Clínica de barrio luminosa».** Rediseño fijado por el usuario con una maqueta y `REDISENO_UI_UX_SONRISA_DENTAL_CLAUDE.md`; contrato en `app/templates/base.html`. Ver la sección «Web pública» al final.
+- **Web pública → «Clínica de barrio luminosa».** Rediseño fijado por el usuario con una maqueta y una guía de rediseño; contrato en `app/templates/base.html`. Ver la sección «Web pública» al final.
 - **Paneles privados → base compartida con la web pública** (sección «Paneles — base compartida» al final). Lo que sigue desde Overview («Señalética de clínica») documenta el origen: siguen valiendo la grilla de 8 px, los pictogramas, los estados y los componentes de formulario; el salmón «Estás acá» y las placas petróleo de contenido fueron reemplazados.
 - Compartido: paleta, tokens de `:root`, Inter, pictogramas de `componentes/iconos.html`, botones, campos, fichas de duración y estados.
 

@@ -23,3 +23,7 @@ app/static/uploads/
 
 # Perfiles temporales de Chrome usados para capturas
 .impeccable/perfil-*/
+
+# Contexto local para Claude Code (no se publica)
+CLAUDE.md
+.impeccable/questions/
