@@ -24,8 +24,8 @@
         {{ campo(form.apellido, autocomplete="family-name") }}
         {{ campo(form.email, autocomplete="email", clase="ancho-completo") }}
         {{ campo(form.telefono, autocomplete="tel", inputmode="tel", clase="ancho-completo") }}
-        {{ campo(form.password, autocomplete="new-password", ayuda="Mínimo 8 caracteres, con letras y números. Que no contenga tu DNI.") }}
-        {{ campo(form.confirmar, autocomplete="new-password") }}
+        {{ campo(form.password, autocomplete="new-password", ayuda="Mínimo 8 caracteres, con letras y números. Que no contenga tu DNI.", ver_clave=True) }}
+        {{ campo(form.confirmar, autocomplete="new-password", ver_clave=True) }}
       </div>
       <div class="formulario-pie">
         <button type="submit" class="boton-grande">Crear cuenta {{ icono('flecha') }}</button>
@@ -34,4 +34,5 @@
     <p class="acceso-alternativa">¿Ya tenés cuenta? <a href="{{ url_for('auth.login') }}"><strong>Iniciá sesión</strong></a></p>
   </section>
 </div>
+<script src="{{ url_for('static', filename='js/clave.js') }}" defer></script>
 {% endblock %}

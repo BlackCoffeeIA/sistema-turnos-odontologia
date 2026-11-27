@@ -14,7 +14,7 @@
     <div class="campo-clave">
       {{ field(autocomplete=autocomplete, inputmode=inputmode, **extra) }}
       <button type="button" class="ver-clave" data-ver-clave="{{ field.id }}" aria-controls="{{ field.id }}" aria-pressed="false" hidden>
-        {{ icono('ojo', 'icono-ver') }}{{ icono('ojo-tachado', 'icono-ocultar') }}<span class="visualmente-oculto">Mostrar contraseña</span>
+        {{ icono('ojo', 'icono-ver') }}{{ icono('ojo-tachado', 'icono-ocultar') }}<span class="visualmente-oculto">Mostrar {{ field.label.text|lower }}</span>
       </button>
     </div>
     {% else %}

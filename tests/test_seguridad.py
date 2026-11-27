@@ -343,3 +343,17 @@ def test_login_tiene_boton_para_ver_la_contrasena(client):
     assert "Mostrar contraseña" in html
     assert "js/clave.js" in html
     assert 'type="password"' in html  # el servidor siempre la manda oculta
+
+
+@pytest.mark.parametrize("ruta, campos", [
+    ("/registro", ["password", "confirmar"]),
+    ("/cambiar-password", ["actual", "nueva", "confirmar"]),
+])
+def test_registro_y_cambio_de_contrasena_tambien_tienen_el_ojito(client, crear_usuario, ruta, campos):
+    if ruta == "/cambiar-password":
+        crear_usuario("40000001")
+        iniciar_sesion(client, "40000001")
+    html = client.get(ruta).get_data(as_text=True)
+    for campo in campos:
+        assert f'data-ver-clave="{campo}"' in html
+    assert "js/clave.js" in html
