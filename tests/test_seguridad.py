@@ -334,3 +334,12 @@ def test_peticiones_enormes_se_rechazan(client):
 def test_los_errores_no_muestran_detalles_internos(client):
     html = client.get("/turnos/no-existe/reprogramar").get_data(as_text=True)
     assert "Traceback" not in html and "sqlalchemy" not in html.lower()
+
+
+def test_login_tiene_boton_para_ver_la_contrasena(client):
+    html = client.get("/login").get_data(as_text=True)
+    # Arranca oculto (sin JS no aparece un botón que no anda) y apunta al campo de contraseña.
+    assert re.search(r'<button type="button" class="ver-clave" data-ver-clave="password" aria-controls="password" aria-pressed="false" hidden>', html)
+    assert "Mostrar contraseña" in html
+    assert "js/clave.js" in html
+    assert 'type="password"' in html  # el servidor siempre la manda oculta

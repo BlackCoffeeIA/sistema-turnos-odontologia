@@ -466,6 +466,21 @@ small { font-size: 0.9375rem; }
   outline: 3px solid var(--petroleo); outline-offset: 2px; border-color: var(--teal);
 }
 .campo input::placeholder { color: #557079; }
+/* Contraseña con botón para verla: el ojo va dentro del borde del campo, a la derecha */
+.campo-clave { position: relative; }
+.campo-clave input:has(+ .ver-clave:not([hidden])) { padding-right: calc(var(--m) * 7); }
+.ver-clave {
+  position: absolute; top: 50%; right: calc(var(--m) * 0.5); transform: translateY(-50%);
+  display: inline-grid; place-items: center; width: calc(var(--m) * 5.5); height: calc(var(--m) * 5.5);
+  padding: 0; min-height: 0; border: 0; border-radius: var(--radio);
+  background: transparent; color: var(--tinta-suave); cursor: pointer;
+}
+.ver-clave:hover { background: var(--menta-tenue); border-color: transparent; color: var(--teal); }
+.ver-clave:active { transform: translateY(-50%); }
+.ver-clave .icono { width: 1.375rem; height: 1.375rem; margin: 0; }
+.ver-clave .icono-ocultar, .ver-clave[aria-pressed="true"] .icono-ver { display: none; }
+.ver-clave[aria-pressed="true"] .icono-ocultar { display: block; }
+.ver-clave[aria-pressed="true"] { color: var(--teal); }
 .campo-error input, .campo-error select, .campo-error textarea { border-color: var(--error); }
 .error { display: flex; gap: var(--m); align-items: center; margin: 0; color: var(--error); font-weight: 700; font-size: 1rem; }
 .ayuda { margin: 0; color: var(--tinta-suave); font-size: 1rem; }

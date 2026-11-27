@@ -1,6 +1,6 @@
 {% from "componentes/iconos.html" import icono %}
 {# Campo con etiqueta, ayuda opcional y su primer error de validación. #}
-{% macro campo(field, autocomplete=None, inputmode=None, ayuda=None, clase='') %}
+{% macro campo(field, autocomplete=None, inputmode=None, ayuda=None, clase='', ver_clave=False) %}
   {% set descripcion = [] %}
   {% if ayuda %}{% set _ = descripcion.append(field.id ~ '-ayuda') %}{% endif %}
   {% if field.errors %}{% set _ = descripcion.append(field.id ~ '-error') %}{% endif %}
@@ -9,7 +9,17 @@
   {% if descripcion %}{% set _ = extra.update({'aria-describedby': descripcion|join(' ')}) %}{% endif %}
   <div class="campo{% if field.errors %} campo-error{% endif %} {{ clase }}">
     {{ field.label }}
+    {% if ver_clave %}
+    {# Botón para ver lo escrito. Arranca oculto: lo muestra js/clave.js (sin JS no hay botón que no funcione). #}
+    <div class="campo-clave">
+      {{ field(autocomplete=autocomplete, inputmode=inputmode, **extra) }}
+      <button type="button" class="ver-clave" data-ver-clave="{{ field.id }}" aria-controls="{{ field.id }}" aria-pressed="false" hidden>
+        {{ icono('ojo', 'icono-ver') }}{{ icono('ojo-tachado', 'icono-ocultar') }}<span class="visualmente-oculto">Mostrar contraseña</span>
+      </button>
+    </div>
+    {% else %}
     {{ field(autocomplete=autocomplete, inputmode=inputmode, **extra) }}
+    {% endif %}
     {% if ayuda %}<p class="ayuda" id="{{ field.id }}-ayuda">{{ ayuda }}</p>{% endif %}
     {% if field.errors %}
       <p class="error" id="{{ field.id }}-error">{{ icono('aviso', 'icono-chico') }}{{ field.errors[0] }}</p>

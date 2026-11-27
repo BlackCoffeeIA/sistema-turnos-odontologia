@@ -19,7 +19,7 @@
     <form method="post" novalidate class="formulario">
       {{ form.hidden_tag() }}
       {{ campo(form.dni, autocomplete="username", inputmode="numeric", ayuda="Sin puntos ni espacios. Ejemplo: 30123456") }}
-      {{ campo(form.password, autocomplete="current-password") }}
+      {{ campo(form.password, autocomplete="current-password", ver_clave=True) }}
       <label class="casilla">{{ form.recordarme() }} {{ form.recordarme.label.text }}</label>
       <div class="formulario-pie">
         <button type="submit" class="boton-grande">Ingresar {{ icono('flecha') }}</button>
@@ -28,4 +28,5 @@
     <p class="acceso-alternativa">¿Primera vez? <a href="{{ url_for('auth.registro') }}"><strong>Creá tu cuenta de paciente</strong></a></p>
   </section>
 </div>
+<script src="{{ url_for('static', filename='js/clave.js') }}" defer></script>
 {% endblock %}
