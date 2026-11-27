@@ -63,9 +63,9 @@ The full permission matrix is in [docs/permisos.md](docs/permisos.md) (Spanish).
 Requirements: Python 3.11 or later, XAMPP (MySQL/MariaDB) and Git. Commands are for PowerShell on Windows.
 
 ```powershell
-# 1. Get the code
-git clone https://github.com/USUARIO_GITHUB/clinica-sonrisa-dental.git
-cd clinica-sonrisa-dental
+# 1. Get the code (on GitHub: "Code" button → copy the URL)
+git clone <repository-URL>
+cd sistema-turnos-odontologia
 
 # 2. Start MySQL from the XAMPP control panel and create the database
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE sonrisa_dental CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -156,6 +156,6 @@ docs/          planning, ER diagram, permissions, security, design and screensho
 tests/         automated tests with pytest
 ```
 
-## License
+## Credits
 
-[MIT](LICENSE). Unsplash photos have their own license; see the [credits](app/static/images/CREDITOS.md).
+Photos and font: see [CREDITOS.md](app/static/images/CREDITOS.md) (Spanish).

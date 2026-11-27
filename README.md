@@ -63,9 +63,9 @@ La matriz completa está en [docs/permisos.md](docs/permisos.md).
 Requisitos: Python 3.11 o superior, XAMPP (MySQL/MariaDB) y Git. Los comandos son para PowerShell en Windows.
 
 ```powershell
-# 1. Descargar el proyecto
-git clone https://github.com/USUARIO_GITHUB/clinica-sonrisa-dental.git
-cd clinica-sonrisa-dental
+# 1. Descargar el proyecto (en GitHub: botón «Code» → copiar la URL)
+git clone <URL-del-repositorio>
+cd sistema-turnos-odontologia
 
 # 2. Iniciar MySQL desde el panel de control de XAMPP y crear la base
 C:\xampp\mysql\bin\mysql.exe -u root -e "CREATE DATABASE sonrisa_dental CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
@@ -167,7 +167,3 @@ tests/         pruebas automáticas con pytest
 - [Sistema visual](docs/diseno.md) · [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md)
 - [Guion de demostración](docs/demo.md)
 - [Créditos de imágenes y tipografía](app/static/images/CREDITOS.md)
-
-## Licencia
-
-[MIT](LICENSE). Las fotos de Unsplash tienen su propia licencia; ver [créditos](app/static/images/CREDITOS.md).

@@ -27,3 +27,4 @@ app/static/uploads/
 # Contexto local para Claude Code (no se publica)
 CLAUDE.md
 .impeccable/questions/
+GUIA_GITHUB.md
