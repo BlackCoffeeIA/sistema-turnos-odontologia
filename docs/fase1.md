@@ -93,7 +93,8 @@ Cada fase termina con un commit y un resumen: qué se implementó, cómo se prue
 | **3. Turnos** ✅ | Gestión de servicios y horarios, cálculo de disponibilidad, reservar / reprogramar / cancelar / confirmar / atender con transacción y bloqueo. Endpoint JSON `GET /api/disponibilidad`. Tests de superposición y concurrencia. |
 | **4. Diseño (Impeccable)** ✅ | Cargar Impeccable y su contexto, definir sistema visual (paleta, tipografía, tokens CSS, componentes). Primero página pública + login/registro + un dashboard representativo, para validar la identidad visual. Documentar en `docs/diseno.md`. |
 | **5. Integración por roles** ✅ | Dashboards y pantallas de admin, recepción, profesional y cliente con datos reales. Calendario mensual, listados con filtros y búsqueda. |
-| **6. Pruebas y documentación** | Pruebas de permisos de los 4 roles, reservas y duplicados, responsive y accesibilidad, usuarios de prueba, README final y guion de demostración. |
+| **6. Seguridad y pruebas** ✅ | Endurecimiento (límite de intentos, CSP y cabeceras, política de contraseñas, `SECRET_KEY` obligatoria), pruebas de ataque (inyección SQL, XSS, CSRF, IDOR, fuerza bruta), permisos de los 4 roles, `pip-audit`, revisión de accesibilidad y responsive. Ver [seguridad.md](seguridad.md). |
+| **7. Portafolio** | README en español e inglés con capturas y GIF, guion de demostración, licencia y publicación en GitHub. |
 
 ## 6. Ejecución local
 

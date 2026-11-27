@@ -20,3 +20,6 @@ app/static/uploads/
 
 # Capturas de revisión de diseño
 .impeccable/review/
+
+# Perfiles temporales de Chrome usados para capturas
+.impeccable/perfil-*/

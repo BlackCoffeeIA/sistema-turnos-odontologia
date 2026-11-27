@@ -337,7 +337,7 @@ Pasos horizontales sobre una línea de 8 px. Por venir: línea y círculo con bo
 Bloques de 8 px de radio con pictograma y texto 600: menta (éxito/info), `salmon-claro` (aviso), `error-fondo` (error).
 
 ### Tablas
-Contenedor blanco con borde menta de 2 px y 12 px de radio, scroll horizontal; cabecera menta con texto petróleo 800 a 1rem; celdas de 16 px separadas por filete menta; cifras tabulares. La tabla de turnos (`.tabla-apilable`) se apila bajo 48rem: cada fila es una ficha con rótulos (`data-etiqueta`) en `tinta-suave` a la izquierda.
+Contenedor blanco con borde menta de 2 px y 12 px de radio, scroll horizontal; cabecera menta con texto petróleo 800 a 1rem; celdas de 16 px separadas por filete menta; cifras tabulares. La tabla de turnos (`.tabla-apilable`) se apila según el ancho de **su contenedor** (container query `tabla`, por debajo de 56rem), no de la pantalla: al lado de la barra lateral una notebook deja poco lugar. Apilada, cada fila es una ficha con sus datos en grilla (rótulo `data-etiqueta` en `tinta-suave` arriba, valor abajo) y las acciones en una fila completa. Ancha, los botones de acción se apilan en su columna. Nunca hay scroll horizontal.
 
 ### Paneles por rol (Fase 5)
 - **Tablero de la clínica** (`.tablero`): una placa petróleo con cifras en filas de cartel (rótulo a la izquierda, cifra 2rem 800 tabular a la derecha, filetes `petroleo-borde`). No hay tarjetas de métricas.
@@ -401,7 +401,7 @@ Los paneles toman el lenguaje de la web pública sin perder la estructura de dir
 - **Barra lateral:** petróleo, ítems de 48 px y 600 a 1rem. El ítem actual es un bloque teal con texto e ícono blancos y ya no lleva el rótulo salmón.
 - **Tarjetas** (`.tarjeta-panel`, y también `.placa-clara`): blanco, borde `borde-suave` de 1 px, radio de 18 px y sombra muy sutil. Los vacíos van punteados sobre `menta-tenue`. Los contadores son píldoras menta (`.contador`) y «N por confirmar» es una píldora salmón claro (`.ficha-enlace`), el acento ocasional.
 - **KPI del admin** (`.kpis`): 4 tarjetas (2 columnas en móvil) con ícono menta, una cifra de 28 a 36 px en 750 tabular y la etiqueta. Toda la tarjeta enlaza a su detalle. Las cifras salen de `estadisticas_service.resumen_admin()`.
-- **Tablas de turnos** (macro `tabla_turnos()`): se usan en recepción, profesional y admin, siempre a todo el ancho. La cabecera va sobre `fondo` y en el celular las filas se apilan como fichas.
+- **Tablas de turnos** (macro `tabla_turnos()`): se usan en recepción, profesional y admin, siempre a todo el ancho. La cabecera va sobre `fondo`; cuando la tarjeta es angosta (celular, tablet o notebook con barra lateral) las filas se apilan como fichas.
 - **Pestañas de rango** (`.segmentos`): Hoy, Próximos 7 días y Este mes en el panel del profesional. Son enlaces reales (`?rango=`) y el actual va en teal.
 - **Próximo turno** (macro `tarjeta_turno()`): tarjeta blanca con bloque de fecha menta, hora de 28 a 40 px y estado, y franja de acciones en `menta-tenue`.
 - **Ubicación:** el «Estás acá» de la reserva y el «Hoy» del calendario pasan a teal. Para el salmón quedan el estado pendiente y la píldora de pendientes.

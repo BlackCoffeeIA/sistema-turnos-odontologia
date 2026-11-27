@@ -470,7 +470,7 @@ small { font-size: 0.9375rem; }
 .error { display: flex; gap: var(--m); align-items: center; margin: 0; color: var(--error); font-weight: 700; font-size: 1rem; }
 .ayuda { margin: 0; color: var(--tinta-suave); font-size: 1rem; }
 .casilla { display: flex; gap: calc(var(--m) * 1.5); align-items: center; font-weight: 600; cursor: pointer; }
-.casilla input { width: 1.375rem; height: 1.375rem; margin: 0; }
+.casilla input { width: 1.5rem; height: 1.5rem; margin: 0; }
 .formulario-pie { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--m) * 2); padding-top: var(--m); }
 
 /* ---------- Acceso (login / registro) ---------- */
@@ -768,15 +768,24 @@ td small { color: var(--tinta-suave); }
 .celda-cuando strong { display: block; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .celda-cuando span, .tabla-apilable td small { display: block; color: var(--tinta-suave); font-size: 1rem; }
 .tabla-apilable td a { font-weight: 700; }
-@media (max-width: 47.99rem) {
+/* La tabla se apila según el ancho de SU contenedor (no de la pantalla): al lado de la barra lateral
+   una notebook deja menos lugar que un celular apaisado. Apilada, cada turno es una ficha con sus
+   datos en grilla (rótulo arriba, valor abajo) y las acciones en una fila completa. */
+.tabla-contenedor { container: tabla / inline-size; }
+@container tabla (max-width: 56rem) {
   .tabla-apilable thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .tabla-apilable, .tabla-apilable tbody, .tabla-apilable tr, .tabla-apilable td { display: block; }
-  .tabla-apilable tr { padding: calc(var(--m) * 2); border-bottom: 2px solid var(--menta-borde); }
+  .tabla-apilable, .tabla-apilable tbody { display: block; }
+  .tabla-apilable tr {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: calc(var(--m) * 1.5) calc(var(--m) * 3);
+    padding: calc(var(--m) * 2.5); border-bottom: 1px solid var(--borde-suave);
+  }
   .tabla-apilable tbody tr:last-child { border-bottom: 0; }
-  .tabla-apilable td { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 2px calc(var(--m) * 1.5); padding: var(--m) 0; border: 0; }
-  .tabla-apilable td::before { content: attr(data-etiqueta); color: var(--tinta-suave); font-weight: 700; font-size: 1rem; }
-  .tabla-apilable td > * { grid-column: 2; }
-  .tabla-apilable td > .estado { justify-self: start; }
+  .tabla-apilable td { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: 0; min-width: 0; }
+  .tabla-apilable td::before { content: attr(data-etiqueta); color: var(--tinta-suave); font-weight: 700; font-size: 0.9375rem; }
+  .tabla-apilable td[data-etiqueta="Acciones"] { grid-column: 1 / -1; }
+  .tabla-apilable td[data-etiqueta="Acciones"]:not(:has(form, a))  { display: none; }
+  .tabla-apilable td > a, .tabla-apilable td small { white-space: normal; }
+}
 }
 
 /* Calendario mensual */
@@ -1028,6 +1037,15 @@ td small { color: var(--tinta-suave); }
 .tabla-apilable td small, .tabla-apilable td > a, .tabla-apilable td > strong { white-space: nowrap; }
 .tabla-contenedor { border: 1px solid var(--borde-suave); border-radius: 18px; }
 .tabla-panel { border-radius: 14px; box-shadow: none; }
+/* Tabla de turnos ancha: botones apilados en su columna y el paciente en dos líneas si hace falta. */
+@container tabla (min-width: 56.01rem) {
+  .tabla-apilable th, .tabla-apilable td { padding: calc(var(--m) * 2) calc(var(--m) * 1.5); }
+  .tabla-apilable thead th { white-space: normal; }
+  .tabla-apilable td > a { white-space: normal; }
+  .tabla-apilable .acciones { flex-direction: column; align-items: stretch; }
+  .tabla-apilable .acciones button, .tabla-apilable .acciones .boton { width: 100%; justify-content: center; white-space: nowrap; }
+}
+}
 thead th { background: var(--fondo); color: var(--tinta-suave); font-size: 0.9375rem; font-weight: 700; }
 th, td { border-bottom: 1px solid var(--borde-suave); }
 .lista-turnos li, .filas-cifra li, .lista-personas > li, .lista-servicios > li, .lista-franjas li, .turnos-mini li { border-top: 1px solid var(--borde-suave); }

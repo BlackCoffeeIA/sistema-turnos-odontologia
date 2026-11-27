@@ -71,7 +71,8 @@
         {% if current_user.rol != 'cliente' %}
         <td data-etiqueta="Paciente">
           {% if es_personal %}<a href="{{ url_for('usuarios.detalle', dni=t.cliente_dni) }}">{{ t.cliente.nombre_completo }}</a>{% else %}{{ t.cliente.nombre_completo }}{% endif %}
-          <small class="numeros">DNI {{ t.cliente_dni }}{% if t.cliente.telefono %} · {{ t.cliente.telefono }}{% endif %}</small>
+          <small class="numeros">DNI {{ t.cliente_dni }}</small>
+          {% if t.cliente.telefono %}<small class="numeros">Tel. {{ t.cliente.telefono }}</small>{% endif %}
         </td>
         {% endif %}
         <td data-etiqueta="Servicio">{{ t.servicio.nombre }}</td>

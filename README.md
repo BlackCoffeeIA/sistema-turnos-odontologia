@@ -5,7 +5,7 @@ Sistema web de gestión para una clínica odontológica ficticia. Trabajo práct
 - **Web pública:** servicios, profesionales, contacto, registro e inicio de sesión.
 - **Sistema privado:** gestión de turnos, usuarios y servicios para cuatro roles: administrador, recepción, profesional y cliente.
 
-> Estado: **Fase 5 completa + rediseño de la web pública** (hero con foto, tarjetas de servicios y profesionales, tipografía Inter). Están todos los paneles con datos reales: estadísticas del admin, agenda y buscador de recepción, agenda del profesional, calendario mensual, gestión de usuarios con contraseña temporal y «Mis datos». Falta la Fase 6: pruebas finales, revisión de accesibilidad y guion de demostración.
+> Estado: **Fase 6 completa** (seguridad reforzada, pruebas de ataque, revisión de accesibilidad y responsive). Todas las pantallas por rol funcionan con datos reales. Siguiente: Fase 7, README de portafolio (español e inglés), capturas, GIF de demostración y publicación en GitHub.
 
 ## Stack
 
@@ -17,6 +17,7 @@ Python 3 · Flask · Flask-SQLAlchemy · Flask-Login · Flask-WTF (CSRF) · PyMy
 - [Planificación (Fase 1)](docs/fase1.md)
 - [Diagrama entidad-relación](docs/er.md)
 - [Matriz de permisos](docs/permisos.md)
+- [Seguridad: ataques considerados y pruebas](docs/seguridad.md)
 - [Esquema SQL](docs/schema.sql)
 
 ## Instalación y ejecución
@@ -37,7 +38,7 @@ pip install -r requirements.txt
 
 # 4. Configurar variables de entorno
 copy .env.example .env
-#    Editar .env y poner una SECRET_KEY propia:
+#    Editar .env y poner una SECRET_KEY propia (sin ella, la app solo arranca en modo --debug):
 python -c "import secrets; print(secrets.token_hex(32))"
 
 # 5. Crear las tablas y cargar datos ficticios
@@ -64,7 +65,7 @@ Get-Content docs\schema.sql | C:\xampp\mysql\bin\mysql.exe -u root sonrisa_denta
 | `flask --app run init-db --reset` | Borra **todas** las tablas y las vuelve a crear (pide confirmación). |
 | `flask --app run seed` | Carga los datos de ejemplo. Solo funciona con la base vacía. |
 | `flask --app run crear-admin` | Crea un administrador nuevo (pregunta los datos). |
-| `python -m pytest` | Ejecuta las 96 pruebas automáticas (usan SQLite en memoria, no tocan MySQL). |
+| `python -m pytest` | Ejecuta las 152 pruebas automáticas (usan SQLite en memoria, no tocan MySQL). |
 
 ### Prueba de reservas simultáneas contra MySQL
 
@@ -118,3 +119,10 @@ Ver la matriz completa en [docs/permisos.md](docs/permisos.md).
 - Las cuentas desactivadas no pueden iniciar sesión, y si estaban con la sesión abierta, se les corta.
 - Las contraseñas temporales obligan a elegir una nueva antes de usar el sistema.
 - Después del login solo se redirige a direcciones internas, nunca a sitios externos.
+- Consultas siempre parametrizadas (SQLAlchemy): la inyección SQL no tiene efecto.
+- Política de contenido (CSP) estricta: solo se ejecutan scripts propios; nada inline.
+- Límite de intentos de login (5 por DNI e IP, 20 por IP, durante 15 minutos).
+- Contraseñas con letras y números, que no sean comunes ni contengan el DNI.
+- Cabeceras contra clickjacking y filtrado de URLs; cookies `HttpOnly` (y `Secure` con HTTPS).
+- La app no arranca fuera del modo desarrollo sin una `SECRET_KEY` propia.
+- Detalle de cada ataque, su defensa y la prueba que lo verifica: [docs/seguridad.md](docs/seguridad.md).
