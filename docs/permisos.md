@@ -26,7 +26,7 @@
 | Cambiar su propia contraseña | ✔ | ✔ | ✔ | ✔ |
 | Cambiar contraseñas ajenas | ✔ | ✗ | ✗ | ✗ |
 
-## Dónde está cada permiso en el código (Fase 5)
+## Dónde está cada permiso en el código 
 
 | Pantalla | Ruta | Control |
 |---|---|---|
