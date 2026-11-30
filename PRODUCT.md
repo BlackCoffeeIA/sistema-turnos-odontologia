@@ -15,11 +15,11 @@ web
 
 ## Product Purpose
 
-Sistema web de gestión para **Clínica Sonrisa Dental**, una clínica odontológica **ficticia** (trabajo práctico escolar). Tiene una web pública para conocer la clínica y reservar, y un sistema privado por roles para gestionar turnos. Éxito: un paciente reserva un turno real en pocos pasos sin errores, y el personal gestiona la agenda sin turnos superpuestos. También debe ser fácil de explicar en una presentación académica.
+Sistema web de gestión para **Clínica Sonrisa Dental**, una clínica odontológica **ficticia**. Tiene una web pública para conocer la clínica y reservar, y un sistema privado por roles para gestionar turnos. Éxito: un paciente reserva un turno real en pocos pasos sin errores, y el personal gestiona la agenda sin turnos superpuestos. También debe ser fácil de explicar en una presentación académica.
 
 ## Positioning
 
-La reserva muestra solo horarios realmente libres, calculados en el servidor a partir de los horarios de cada profesional, y garantiza que nunca haya dos turnos superpuestos, incluso con reservas simultáneas.
+La reserva muestra solo horarios libres, calculados en el servidor a partir de los horarios de cada profesional, y garantiza que nunca haya dos turnos superpuestos, incluso con reservas simultáneas.
 
 ## Operating Context
 
@@ -30,7 +30,7 @@ La reserva muestra solo horarios realmente libres, calculados en el servidor a p
 
 ## Capabilities and Constraints
 
-- Stack obligatorio: Python 3, Flask, Flask-SQLAlchemy, Flask-Login, Flask-WTF, MySQL (MariaDB de XAMPP), plantillas Jinja2, HTML5, CSS3 y **JavaScript vanilla**. Sin React, Next.js, Tailwind, Docker ni frameworks de CSS.
+- Stack obligatorio: Python 3, Flask, Flask-SQLAlchemy, Flask-Login, Flask-WTF, MySQL (XAMPP), plantillas Jinja2, HTML5, CSS3 y **JavaScript vanilla**.
 - Diseño responsive para computadora, tablet y móvil.
 - No dejar botones falsos ni funciones simuladas: cada control debe funcionar de verdad.
 - Interfaz en español rioplatense con voseo ("Reservá", "Iniciá sesión").
@@ -52,7 +52,7 @@ La reserva muestra solo horarios realmente libres, calculados en el servidor a p
 ## Product Principles
 
 1. Reservar un turno tiene que ser lo más fácil de la web: siempre a un clic.
-2. Mostrar la verdad: solo horarios disponibles reales y estados claros.
+2. Muestra: solo horarios disponibles reales y estados claros.
 3. Cada rol ve únicamente lo que puede usar.
 4. Claridad antes que decoración: alguien mayor desde el celular tiene que poder usarla.
 5. Fácil de explicar: estructura y comportamiento predecibles para una demo académica.
