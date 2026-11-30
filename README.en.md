@@ -4,7 +4,7 @@
 
 A web system for a dental clinic: a public website where patients get to know the clinic and book appointments online, and a private system with a dedicated dashboard for each role (administration, front desk, dentists and patients).
 
-Built with **Python, Flask and MySQL**, with no frontend framework: hand-written HTML, CSS and JavaScript.
+A full-stack web application with **Python and Flask on the backend**, **HTML5, CSS3 and JavaScript on the frontend**, and **MySQL** as the database. Flask renders HTML pages on the server using Jinja2; the interface uses custom styles and scripts.
 
 ![Demo: a patient picks a dentist, signs in and books an appointment](docs/capturas/demo-reserva.gif)
 
@@ -52,8 +52,9 @@ The full permission matrix is in [docs/permisos.md](docs/permisos.md) (Spanish).
 | **MySQL / MariaDB** (XAMPP) + **PyMySQL** | Relational database, with transactions and `SELECT … FOR UPDATE` to prevent double bookings. |
 | **Flask-Login** | Sessions and sign-in with the national ID number. |
 | **Flask-WTF / WTForms** | Validated forms with CSRF tokens. |
-| **Jinja2** | HTML templates with automatic escaping and reusable macros. |
-| **Vanilla HTML, CSS and JavaScript** | Custom interface with no frameworks: design tokens, container queries, custom SVG icons and a self-hosted Inter font. |
+| **HTML5 + Jinja2** | Page structure and dynamic templates rendered by Flask, with automatic escaping and reusable macros. |
+| **CSS3** | Responsive layouts, design tokens, container queries, SVG icons and a self-hosted Inter font. |
+| **Vanilla JavaScript** | User interface interactions and server requests via the Fetch API, including updates to available appointment slots. |
 | **pytest** | 155 automated tests: booking rules, per-role permissions, pages and attacks. |
 | **python-dotenv** | Configuration and secrets in a `.env` file that is never committed. |
 | **Mermaid** | Entity-relationship and state diagrams in the documentation. |

@@ -4,7 +4,7 @@
 
 Sistema web para una clínica odontológica: una web pública donde los pacientes conocen la clínica y reservan turnos online, y un sistema privado con un panel distinto para cada rol (administración, recepción, profesionales y pacientes).
 
-Hecho con **Python, Flask y MySQL**, sin frameworks de frontend: HTML, CSS y JavaScript propios.
+Aplicación web full stack con **Python y Flask en el backend**, **HTML5, CSS3 y JavaScript en el frontend** y **MySQL** como base de datos. Flask renderiza las páginas HTML en el servidor mediante Jinja2; la interfaz utiliza estilos y scripts propios.
 
 ![Demostración: un paciente elige profesional, inicia sesión y reserva un turno](docs/capturas/demo-reserva.gif)
 
@@ -52,8 +52,9 @@ La matriz completa está en [docs/permisos.md](docs/permisos.md).
 | **MySQL / MariaDB** (XAMPP) + **PyMySQL** | Base de datos relacional, con transacciones y `SELECT … FOR UPDATE` para evitar turnos duplicados. |
 | **Flask-Login** | Sesiones e inicio de sesión por DNI. |
 | **Flask-WTF / WTForms** | Formularios con validación y token CSRF. |
-| **Jinja2** | Plantillas HTML con escape automático y macros reutilizables. |
-| **HTML, CSS y JavaScript vanilla** | Interfaz propia, sin frameworks: tokens de diseño, *container queries*, íconos SVG propios y fuente Inter autoalojada. |
+| **HTML5 + Jinja2** | Estructura de las páginas y plantillas dinámicas renderizadas por Flask, con escape automático y macros reutilizables. |
+| **CSS3** | Diseño responsive, tokens de diseño, *container queries*, íconos SVG y fuente Inter autoalojada. |
+| **JavaScript (vanilla)** | Interactividad de la interfaz y consultas al servidor mediante Fetch API, por ejemplo para actualizar los horarios disponibles. |
 | **pytest** | 155 pruebas automáticas: reglas de turnos, permisos de cada rol, pantallas y ataques. |
 | **python-dotenv** | Configuración y secretos en un archivo `.env` que no se sube al repositorio. |
 | **Mermaid** | Diagramas entidad-relación y de estados en la documentación. |
